@@ -1,66 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>/404.html</loc>
+    <loc>https://okanbulut.github.io/eirm/404.html</loc>
   </url>
   <url>
-    <loc>/articles/dich_vignette.html</loc>
+    <loc>https://okanbulut.github.io/eirm/articles/analysis_vignette.html</loc>
   </url>
   <url>
-    <loc>/articles/eirm_vignette.html</loc>
+    <loc>https://okanbulut.github.io/eirm/articles/dich_vignette.html</loc>
   </url>
   <url>
-    <loc>/articles/index.html</loc>
+    <loc>https://okanbulut.github.io/eirm/articles/index.html</loc>
   </url>
   <url>
-    <loc>/articles/poly_vignette.html</loc>
+    <loc>https://okanbulut.github.io/eirm/articles/poly_vignette.html</loc>
   </url>
   <url>
-    <loc>/authors.html</loc>
+    <loc>https://okanbulut.github.io/eirm/articles/zones_vignette.html</loc>
   </url>
   <url>
-    <loc>/index.html</loc>
+    <loc>https://okanbulut.github.io/eirm/authors.html</loc>
   </url>
   <url>
-    <loc>/LICENSE-text.html</loc>
+    <loc>https://okanbulut.github.io/eirm/index.html</loc>
   </url>
   <url>
-    <loc>/news/index.html</loc>
+    <loc>https://okanbulut.github.io/eirm/news/index.html</loc>
   </url>
   <url>
-    <loc>/reference/eirm-package.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/VerbAggWide.html</loc>
   </url>
   <url>
-    <loc>/reference/eirm.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm-methods.html</loc>
   </url>
   <url>
-    <loc>/reference/eirmShiny.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm-package.html</loc>
   </url>
   <url>
-    <loc>/reference/index.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm.html</loc>
   </url>
   <url>
-    <loc>/reference/marginalplot.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirmShiny.html</loc>
   </url>
   <url>
-    <loc>/reference/pipe.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_ability.html</loc>
   </url>
   <url>
-    <loc>/reference/plot.eirm.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_compare.html</loc>
   </url>
   <url>
-    <loc>/reference/polyreformat.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_dif.html</loc>
   </url>
   <url>
-    <loc>/reference/print.eirm.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_fit.html</loc>
   </url>
   <url>
-    <loc>/reference/simEIRM.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_hte.html</loc>
   </url>
   <url>
-    <loc>/reference/testdata.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_icc.html</loc>
   </url>
   <url>
-    <loc>/reference/VerbAggWide.html</loc>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_interpret.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_long.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_simulate.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/eirm_zones.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/index.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/marginalplot.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/plot.eirm.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/polyreformat.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/print.eirm.html</loc>
+  </url>
+  <url>
+    <loc>https://okanbulut.github.io/eirm/reference/testdata.html</loc>
   </url>
 </urlset>

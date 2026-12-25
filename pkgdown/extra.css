@@ -42,3 +42,5 @@ h1 { font-weight: 700; letter-spacing: -.02em; }
 
 .template-home table.table { display: table; max-width: none; } .template-home col { width: auto !important; }
 @media (max-width: 900px) { .template-home td { width: 100%; } }
+
+.install-note { display: block; margin: -.25rem 0 1.25rem; font-size: .875rem; color: #55627d; }
