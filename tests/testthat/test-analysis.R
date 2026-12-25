@@ -18,7 +18,10 @@ test_that("DIF estimates do not depend on contrasts, covariates or the engine", 
   sums <- few
   contrasts(sums$Gender) <- stats::contr.sum(2)
   expect_equal(eirm_dif(sums, "r2", "item", "id", "Gender")$DIF, base$DIF, tolerance = 1e-4)
-  expect_equal(eirm_dif(few, "r2", "item", "id", "Gender", engine = "lme4")$DIF, base$DIF, tolerance = 0.02)
+  # The Laplace approximation of lme4 differs slightly from quadrature with this few items, and the last digits
+  # depend on the platform. The difference must be negligible compared to the standard errors.
+  laplace <- eirm_dif(few, "r2", "item", "id", "Gender", engine = "lme4")
+  expect_lt(max(abs(laplace$DIF - base$DIF) / base$S.E.), 0.05)
 
   with_covariate <- eirm_dif(few, "r2", "item", "id", "Gender", covariates = "Anger")
   model <- attr(with_covariate, "model")
