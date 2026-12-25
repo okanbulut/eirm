@@ -11,16 +11,21 @@
   theta = NULL,
   main = "Person-Item Map",
   latdim = "Latent Dimension",
-  pplabel = "Person\\nParameter\\nDistribution",
-  cex.gen = 0.7,
+  pplabel = "Persons",
+  cex.gen = 1,
   person = NULL,
+  item = NULL,
+  conf.int = 0.95,
+  bins = 30,
   ...
 )
 }
 \arguments{
 \item{x}{An object returned from the \code{\link{eirm}} function.}
 
-\item{difficulty}{Whether difficulty should be used instead of easiness (default: FALSE).}
+\item{difficulty}{Whether difficulty should be used instead of easiness (default: FALSE). Persons and items
+can only be compared directly on the difficulty scale: a person has a 50\% chance of success on an item with
+a difficulty equal to the person's ability.}
 
 \item{sorted}{Whether the parameters should be sorted in the plot (default: TRUE).}
 
@@ -32,26 +37,35 @@ and use them when creating a person-item map.}
 
 \item{latdim}{Label of the x-axis, i.e., the latent dimension.}
 
-\item{pplabel}{Title for the upper panel displaying the person parameter distribution.}
+\item{pplabel}{Label for the upper part displaying the person parameter distribution.}
 
 \item{cex.gen}{A numerical value giving the amount by which plotting text and symbols should
-be magnified relative to the default. Here cex.gen applies to all text labels. The default is 0.7.}
+be magnified (default: 1).}
 
-\item{person}{Name of the random effect that represents persons (e.g., "id" for \code{(1|id)}). This is
-only needed for models with several random effects. If NULL, the random effect with the most levels is used.}
+\item{person}{Name of the random effect that represents persons (e.g., "id" for \code{(1|id)}). By default,
+the one that was used in the estimation.}
 
-\item{...}{Other plot-related arguments.}
+\item{item}{Name of the variable that represents items. If given, the map shows the location of each item
+that the model implies, instead of the model parameters. This also adds random item effects.}
+
+\item{conf.int}{Confidence level of the intervals around the items, or NULL to omit them.}
+
+\item{bins}{Number of bins for the distribution of persons.}
+
+\item{...}{Not used.}
 }
 \value{
-A person-item map.
+A ggplot2 object, which can be modified further.
 }
 \description{
-This function creates a person-item map for an object returned from the \code{\link{eirm}} function.
-The function was modified from \code{\link[eRm]{plotPImap}} in package \pkg{eRm}.
+This function creates a person-item map for an object returned from the \code{\link{eirm}} function. The
+upper part shows how persons are distributed on the latent dimension, and the lower part shows the
+location of the items (or item covariates) with their confidence intervals on the same scale.
 }
 \examples{
 data("VerbAgg")
 mod0 <- eirm(formula = "r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)
 plot(mod0)
 plot(mod0, difficulty = TRUE) # Plot difficulty instead of easiness
+plot(mod0, difficulty = TRUE, item = "item") # Plot the items instead of the parameters
 }

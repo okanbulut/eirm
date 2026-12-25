@@ -11,18 +11,28 @@
 
 \item{difficulty}{Whether difficulty should be used instead of easiness (default: FALSE)}
 
-\item{...}{Other print-related arguments.}
+\item{...}{Other print-related arguments, such as \code{digits}.}
 }
 \value{
-Estimated parameters from an eirm object.
+The eirm object, invisibly.
 }
 \description{
 This generic function prints estimated parameters from an eirm object returned
 from the \code{\link{eirm}} function.
 }
+\details{
+With \code{difficulty = TRUE}, only item parameters change their sign (along with their z-value). Person
+parameters, such as the effect of gender, stay the same because they describe persons rather than items.
+
+For two-parameter models, difficulties are divided by the item discriminations (i.e., -easiness /
+discrimination), so that they are on the scale of the latent trait. They are thus reported for each item.
+}
 \examples{
 data("VerbAgg")
-mod0 <- eirm(formula = "r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)
+mod0 <- eirm(formula = "r2 ~ -1 + situ + btype + Gender + (1|id)", data = VerbAgg)
 print(mod0) # or, just mod0
 print(mod0, difficulty = TRUE)
+}
+\seealso{
+\code{\link{eirm_interpret}} for odds ratios and their interpretation.
 }

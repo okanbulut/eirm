@@ -2,7 +2,7 @@
 % Please edit documentation in R/eirm.R
 \name{eirm}
 \alias{eirm}
-\title{Estimating explanatory item response modeling using the GLMM framework}
+\title{Estimating explanatory item response models}
 \usage{
 eirm(
   formula,
@@ -14,14 +14,17 @@ eirm(
   etastart = NULL,
   cov.prior = "wishart",
   fixef.prior = NULL,
-  control = glmerControl(optimizer = "optimx", calc.derivs = FALSE, optCtrl = list(method
-    = "nlminb", starttests = FALSE, kkt = FALSE))
+  control = glmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+  discrimination = NULL,
+  person = NULL,
+  quick = FALSE,
+  nodes = 15
 )
 }
 \arguments{
 \item{formula}{A regression-like formula that defines item responses as a dependent
-variable and explanatory predictors as independent predictors.
-For example, "response ~ -1 + predictor1 + predictor2". Use -1 in the formula
+variable and explanatory predictors as independent predictors, either quoted or unquoted.
+For example, "response ~ -1 + predictor1 + predictor2 + (1|person)". Use -1 in the formula
 to avoid the estimation of an intercept parameter.}
 
 \item{data}{A data frame in a long format where there are multiple rows for
@@ -29,48 +32,83 @@ each person (i.e., nested data). The data should involve a variable that represe
 item responses, a variable that represents persons, and additional predictors to be
 used for 'explaining' item responses.}
 
-\item{engine}{Estimation engine with the options of either "lme4" (default) or "blme".}
+\item{engine}{Estimation engine: "lme4" (default) for \code{\link[lme4]{glmer}}, "blme" for maximum
+a posteriori estimation (requires the \pkg{blme} package), or "mml" for the marginal maximum
+likelihood engine of this package. See Details.}
 
 \item{na.action}{How missing data should be handled (default: "na.omit").}
 
 \item{weights}{Weights to be used in the estimation.}
 
 \item{mustart, etastart}{Model specification arguments for glmer. See \code{\link[lme4]{glmer}} for details.
-Not used when engine = "lme4".}
+Used only when engine = "blme".}
 
 \item{cov.prior}{A BLME prior or list of priors with the options of "wishart" (default), "invwishart",
-"gamma", "invgamma", or NULL to impose a prior over the covariance of the random effects. Not used
-when engine = "lme4".}
+"gamma", "invgamma", or NULL to impose a prior over the covariance of the random effects. Used only
+when engine = "blme".}
 
 \item{fixef.prior}{A BLME prior of family "normal", "t", "horseshoe", or NULL (default) to impose a prior over
-the fixed effects. Not used when engine = "lme4".}
+the fixed effects. Used only when engine = "blme".}
 
-\item{control}{Control settings for the glmer function in lme4. Note that the optimx
-package is used by default to speed up the estimation. For higher accuracy in the
-results, the default lme4 optimizers can be used.}
+\item{control}{Control settings for the glmer function in lme4 (see \code{\link[lme4]{glmerControl}}).
+Not used when engine = "mml".}
+
+\item{discrimination}{Item discriminations for two-parameter (2PL) models. Either the name of a variable
+in the data (e.g., "item") to estimate one discrimination for each of its levels, or a one-sided formula
+(e.g., \code{~ btype}) to explain discriminations with item covariates. The default, NULL, gives
+models of the Rasch family, where all items discriminate equally. Requires (and selects) engine = "mml".}
+
+\item{person}{Name of the variable that represents persons. Only needed for models with several random
+effects. By default, the grouping variable with the most levels is used.}
+
+\item{quick}{If TRUE, the lme4 and blme engines use a faster but less accurate approximation
+(\code{nAGQ = 0}). Useful for exploring large data sets, but not for final results.}
+
+\item{nodes}{Number of quadrature points when engine = "mml".}
 }
 \value{
-An eirm-class list that includes the EIRM formula used for the estimation, estimated
-parameters in the model, ability estimates for persons and other random effects (if any), and
-the complete set of results returned from the glmer function. These results can be used for
-further analysis and graphics based on lme4.
+An eirm-class list with the following elements:
+\item{eirm_formula}{The formula used for the estimation.}
+\item{engine}{The estimation engine.}
+\item{parameters}{Estimated easiness parameters and effects of the covariates.}
+\item{persons}{Ability estimates for persons and other random effects (if any).}
+\item{model}{The fitted model, which is a \code{merMod} object from lme4 unless engine = "mml".}
+\item{discrimination}{Estimated discrimination parameters (NULL without \code{discrimination}).}
+\item{type}{Whether each parameter belongs to items or persons. A parameter is a person parameter if its
+predictor does not vary within persons. Only item parameters change sign when difficulty is requested.}
+\item{person}{Name of the variable that represents persons.}
+\item{data}{The data.}
 }
 \description{
 The eirm function estimates explanatory item response models with item-related and
 person-related covariates. The function requires the data to be in a long format where
-items are nested within persons. If item responses are polytomous, then the data has to
-be reformatted using the \code{\link{polyreformat}} function.
+items are nested within persons (see \code{\link{eirm_long}}). If item responses are polytomous,
+then the data has to be reformatted using the \code{\link{polyreformat}} function.
+}
+\details{
+The "lme4" engine handles any random-effects structure, such as random item effects or random slopes.
+The "mml" engine integrates over a normally distributed latent trait with adaptive Gauss-Hermite quadrature. It
+needs exactly one random intercept, for persons, is usually faster, and is the only engine that estimates
+discriminations.
+
+With \code{discrimination}, the log-odds of a correct response are
+\eqn{x_{pi}'\beta + a_i (\theta_p + z_p'\gamma)}{x'beta + a (theta + z'gamma)}, where the latent trait
+\eqn{\theta} has a variance of 1. Person covariates (\eqn{z}) thus predict the latent trait, and their
+effects are in standard deviation units of the trait that they leave unexplained.
 }
 \examples{
-\donttest{
 data("VerbAgg")
 mod0 <- eirm(formula = "r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)
 print(mod0) # To get easiness parameters
 print(mod0, difficulty = TRUE) # To get difficulty parameters
 plot(mod0)
-mod1 <- eirm(formula = "r2 ~ -1 + situ + btype + mode + (1|id)", data = VerbAgg)
-print(mod1) # To get easiness parameters
-print(mod1, difficulty = TRUE) # To get difficulty parameters
-plot(mod1)
+
+\donttest{
+# Two-parameter model with a discrimination for each item
+mod1 <- eirm(formula = "r2 ~ -1 + item + (1|id)", data = VerbAgg, discrimination = "item")
+print(mod1, difficulty = TRUE)
 }
+}
+\seealso{
+\code{\link{eirm-methods}} for the methods that work with the results.
 }

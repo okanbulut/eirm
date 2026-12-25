@@ -1,29 +1,30 @@
 Package: eirm
 Type: Package
 Title: Explanatory Item Response Modeling for Dichotomous and Polytomous Items
-Version: 0.5.1
+Version: 0.9.0
 Authors@R:
     person("Okan", "Bulut", email = "bulut@ualberta.ca", role = c("aut", "cre"),
     comment = c(ORCID="0000-0001-5853-1267"))
 Maintainer: Okan Bulut <bulut@ualberta.ca>
-URL: https://github.com/okanbulut/eirm
+URL: https://okanbulut.github.io/eirm/, https://github.com/okanbulut/eirm
+BugReports: https://github.com/okanbulut/eirm/issues
 Description: Analysis of dichotomous and polytomous response data using the explanatory item response modeling framework, as described in Bulut, Gorgun, & Yildirim-Erbasli (2021) <doi:10.3390/psych3030023>, Stanke & Bulut (2019) <doi:10.21449/ijate.515085>, and De Boeck & Wilson (2004) <doi:10.1007/978-1-4757-3990-9>. Generalized linear mixed modeling is used for estimating the effects of item-related and person-related variables on dichotomous and polytomous item responses. 
 Depends:
-    lme4,
+    R (>= 4.1.0),
+    lme4
+Imports:
+    ggplot2 (>= 3.4.0),
+    graphics,
+    grDevices,
+    stats,
+    utils
+Suggests:
     blme,
-    reshape2,
-    optimx
-Imports: 
-    magrittr,
-    shiny,
-    shinydashboard, 
-    shinycssloaders,
-    readxl,
-    ggeffects,
-    ggplot2
-Suggests: 
+    bslib (>= 0.6.0),
     knitr,
+    readxl,
     rmarkdown,
+    shiny (>= 1.7.0),
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr

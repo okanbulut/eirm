@@ -87,3 +87,28 @@ test_that("columns called 'variable' and 'value' are left alone", {
   expect_equal(out$value, rep(5, nrow(out)))
   expect_equal(out$polyitem, poly_long(small_verbagg)$polyitem)
 })
+
+test_that("sequential coding follows the steps through the categories", {
+  out <- polyreformat(small_verbagg, id.var = "id", coding = "sequential")
+  first <- out[out$polycategory == "cat_perhaps", ]
+  expect_equal(first$polyresponse, unname(c(no = 0, perhaps = 1, yes = 1)[as.character(first$resp)]))
+  second <- out[out$polycategory == "cat_yes", ]
+  expect_equal(second$polyresponse, unname(c(no = NA, perhaps = 0, yes = 1)[as.character(second$resp)]))
+
+  # The same process written as a tree
+  tree <- cbind(cat_perhaps = c(0, 1, 1), cat_yes = c(NA, 0, 1))
+  expect_equal(polyreformat(small_verbagg, id.var = "id", coding = tree), out)
+  rownames(tree) <- c("no", "perhaps", "yes")
+  expect_equal(polyreformat(small_verbagg, id.var = "id", coding = tree[3:1, ]), out)
+})
+
+test_that("unsuitable codings are explained", {
+  expect_error(polyreformat(small_verbagg, "id", coding = "other"), "adjacent")
+  expect_error(polyreformat(small_verbagg, "id", coding = matrix(0, 2, 2)), "one row")
+  expect_error(polyreformat(small_verbagg, "id", coding = matrix(2, 3, 2)), "0, 1")
+})
+
+test_that("'wide' does the same as 'long.format'", {
+  ids <- c("id", "Anger", "Gender")
+  expect_equal(polyreformat(VerbAggWide, ids, wide = TRUE), polyreformat(VerbAggWide, ids, long.format = TRUE))
+})

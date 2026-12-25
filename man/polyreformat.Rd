@@ -9,7 +9,9 @@ polyreformat(
   id.var,
   long.format = FALSE,
   var.name = "item",
-  val.name = "resp"
+  val.name = "resp",
+  coding = "adjacent",
+  wide = long.format
 )
 }
 \arguments{
@@ -18,7 +20,8 @@ explanatory variables or in a long format where there are multiple rows for each
 
 \item{id.var}{The variable that represents examinee IDs.}
 
-\item{long.format}{Whether the data follow a wide format and thus need to be transformed into a long format first (default is FALSE)}
+\item{long.format}{Whether the data follow a wide format and thus need to be transformed into a long format first (default is FALSE).
+Despite its name, TRUE means that the data are wide. The argument \code{wide} is clearer and does the same.}
 
 \item{var.name}{The variable that represents item IDs if the data is already in long format; otherwise this is the
 of the variable that represents item IDs once the data is transformed into long format.}
@@ -26,9 +29,16 @@ of the variable that represents item IDs once the data is transformed into long 
 \item{val.name}{The variable that represents item responses if the data is already in long format;
 otherwise this is the
 of the variable that represents item responses once the data is transformed into long format.}
+
+\item{coding}{How to turn response categories into dichotomous responses: "adjacent" (default), "sequential",
+or a matrix. See Details.}
+
+\item{wide}{Whether the data are in a wide format, with one column for each item.}
 }
 \value{
-Reformatted data for explanatory item response modeling.
+Reformatted data for explanatory item response modeling. The new variables are \code{polycategory}
+(the category or node), \code{polyresponse} (the dichotomous response), and \code{polyitem} (the
+combination of item and category).
 }
 \description{
 This function prepares the data with polytomous item responses for explanatory item response modeling.
@@ -41,10 +51,26 @@ Response categories are ordered by their factor levels. Responses that are not f
 numerically (numbers) or alphabetically (text), so text responses should be turned into factors with
 the levels in the intended order first. Categories that do not occur in the data are dropped. Missing
 responses are kept as rows with a missing \code{polyresponse} and thus do not affect the estimation.
+
+With adjacent-category coding (the default), \code{polyresponse} compares each category with the one
+below it, as in the partial credit model: for \code{cat_k}, responses in category k are 1, responses in
+category k-1 are 0, and all others are missing. With sequential coding, \code{polyresponse} shows whether a
+person who reached category k-1 went on to category k or higher, as in the sequential (continuation-ratio)
+model: responses below category k-1 are missing.
+
+A matrix describes any other response process as a tree (i.e., IRTree models). It has one row for each response
+category, in order, and one column for each decision (node), with the values 0, 1, or NA if a response does
+not involve the decision. The column names become the levels of \code{polycategory}.
 }
 \examples{
 data("VerbAgg")
-VerbAgg2 <- polyreformat(data=VerbAgg, id.var = "id", long.format = FALSE,
-var.name = "item", val.name = "resp")
+VerbAgg2 <- polyreformat(data=VerbAgg, id.var = "id", var.name = "item", val.name = "resp")
 head(VerbAgg2)
+
+# Sequential coding
+VerbAgg3 <- polyreformat(data=VerbAgg, id.var = "id", coding = "sequential")
+
+# A tree with two decisions: agree at all (perhaps or yes), and if so, agree fully (yes)
+tree <- cbind(agree = c(0, 1, 1), fully = c(NA, 0, 1))
+VerbAgg4 <- polyreformat(data=VerbAgg, id.var = "id", coding = tree)
 }
