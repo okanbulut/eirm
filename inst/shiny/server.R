@@ -7,7 +7,7 @@ shinyServer(function(input, output, session) {
 
     if(!is.null(input$dataset2a)) {
       inFile <- input$dataset2a
-      dataset <- readxl::read_xlsx(inFile$datapath, sheet=1)
+      dataset <- readxl::read_excel(inFile$datapath, sheet=1, na = c("", "NA"))
       data <- as.data.frame(dataset)
       data
     } else
@@ -57,8 +57,19 @@ shinyServer(function(input, output, session) {
   test <- shiny::reactive({
     r2 <- input$resp
     data <- mydata()
-    data$r2 <-as.factor(data$r2)
     id <- input$personid
+
+    # Text inputs are empty until the user fills them in
+    validate(need(r2, "Please define the response variable"),
+             need(input$vars, "Please define your variables"),
+             need(id, "Please define the person ID variable"))
+    validate(need(r2 %in% names(data), paste0("The data have no column called '", r2, "'")),
+             need(id %in% names(data), paste0("The data have no column called '", id, "'")))
+
+    data[[r2]] <- as.factor(data[[r2]])
+    validate(need(nlevels(data[[r2]]) == 2,
+                  paste0("'", r2, "' must have exactly two response categories. ",
+                         "Use polyreformat() to prepare polytomous responses.")))
 
     intercept<-(-1)
     if(input$check2==TRUE){
@@ -76,24 +87,13 @@ shinyServer(function(input, output, session) {
     if (is.null(input$dataset2a) && is.null(input$dataset2b))
       return("Please Upload Your Data File")
 
-    if (is.null(input$vars))
-      return("Please Define Your Variables")
-
     mod0 <- test()
 
-    mod0[[2]][,1:4]<-round(mod0[[2]][,1:4],5)
-    sig<-c()
-    for(i in 1:nrow(mod0[[2]])){
+    parameters <- round(mod0$parameters, 5)
+    parameters$Sig. <- as.character(cut(parameters[["p-value"]], c(-Inf, 0.001, 0.01, 0.05, Inf),
+                                        labels = c("***", "** ", "*  ", ""), right = FALSE))
+    mod0$parameters <- parameters
 
-      if(mod0[[2]][i,4]<0.05 & mod0[[2]][i,4]>=0.01 ){sig[i]<-"*  "}
-      if(mod0[[2]][i,4]< 0.01 & mod0[[2]][i,4]>=0.001 ){sig[i]<-"** "}
-      if(mod0[[2]][i,4]<0.001 ){sig[i]<-"***"}
-      if(mod0[[2]][i,4]>=0.05){sig[i]<-""}
-
-    }
-
-    mod0[[2]][,5]<-sig
-    colnames(mod0[[2]])<-c("Easiness","S.E","z-value","p-value","Sig.")
     if(input$param=="Difficulty") {
       print(mod0, difficulty=TRUE)
     } else
@@ -129,9 +129,6 @@ shinyServer(function(input, output, session) {
 
   output$itemplot <- shiny::renderPlot({
     if (is.null(input$dataset2a) && is.null(input$dataset2b))
-      return(NULL)
-
-    if (is.null(input$vars))
       return(NULL)
 
     if(input$check==FALSE)

@@ -13,6 +13,7 @@
   latdim = "Latent Dimension",
   pplabel = "Person\\nParameter\\nDistribution",
   cex.gen = 0.7,
+  person = NULL,
   ...
 )
 }
@@ -35,6 +36,9 @@ and use them when creating a person-item map.}
 
 \item{cex.gen}{A numerical value giving the amount by which plotting text and symbols should
 be magnified relative to the default. Here cex.gen applies to all text labels. The default is 0.7.}
+
+\item{person}{Name of the random effect that represents persons (e.g., "id" for \code{(1|id)}). This is
+only needed for models with several random effects. If NULL, the random effect with the most levels is used.}
 
 \item{...}{Other plot-related arguments.}
 }

@@ -36,6 +36,12 @@ If the data is already in a long format (i.e., items by person), it only recodes
 and creates a new variable to be used for the estimation. If the data is not in the long format, then both
 reshaping the data into the long format and recoding items can be done simultaneously.
 }
+\details{
+Response categories are ordered by their factor levels. Responses that are not factors are ordered
+numerically (numbers) or alphabetically (text), so text responses should be turned into factors with
+the levels in the intended order first. Categories that do not occur in the data are dropped. Missing
+responses are kept as rows with a missing \code{polyresponse} and thus do not affect the estimation.
+}
 \examples{
 data("VerbAgg")
 VerbAgg2 <- polyreformat(data=VerbAgg, id.var = "id", long.format = FALSE,

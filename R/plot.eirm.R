@@ -15,6 +15,8 @@
 #' @param pplabel Title for the upper panel displaying the person parameter distribution.
 #' @param cex.gen A numerical value giving the amount by which plotting text and symbols should
 #' be magnified relative to the default. Here cex.gen applies to all text labels. The default is 0.7.
+#' @param person Name of the random effect that represents persons (e.g., "id" for \code{(1|id)}). This is
+#' only needed for models with several random effects. If NULL, the random effect with the most levels is used.
 #' @param  ... Other plot-related arguments.
 #'
 #' @return A person-item map.
@@ -29,7 +31,7 @@
 
 plot.eirm <- function(x, difficulty = FALSE, sorted = TRUE, theta = NULL, main = "Person-Item Map",
                       latdim = "Latent Dimension", pplabel = "Person\nParameter\nDistribution",
-                      cex.gen = 0.7, ...){
+                      cex.gen = 0.7, person = NULL, ...){
   if (!inherits(x, "eirm")) stop("Use only with 'eirm' objects.\n")
 
   # Item parameters
@@ -43,8 +45,7 @@ plot.eirm <- function(x, difficulty = FALSE, sorted = TRUE, theta = NULL, main =
 
   if(sorted) {
     tr <- as.matrix(threshtable)
-    tr <- tr[order(tr[, 1], decreasing = FALSE), ]
-    tr <- as.matrix(tr)
+    tr <- tr[order(tr[, 1], decreasing = FALSE), , drop = FALSE]
   } else {
     tr <- as.matrix(threshtable)
   }
@@ -53,16 +54,12 @@ plot.eirm <- function(x, difficulty = FALSE, sorted = TRUE, theta = NULL, main =
 
   # Theta values
   if(is.null(theta)) {
-    raneff <- as.data.frame(lme4::ranef(x$model)[1])
-    colnames(raneff) <- "theta"
-    theta <- round(raneff, 2)
-    tt <- table(theta)
-    ttx <- as.numeric(names(tt))
+    theta <- data.frame(theta = person_theta(x$model, person))
   } else {
     theta <- as.data.frame(theta)
     colnames(theta) <- "theta"
-    theta <- round(theta, 2)
   }
+  theta <- round(theta, 2)
 
   tt <- table(theta)
   ttx <- as.numeric(names(tt))
@@ -109,3 +106,25 @@ plot.eirm <- function(x, difficulty = FALSE, sorted = TRUE, theta = NULL, main =
   graphics::par(def.par)
 }
 
+# Extract the person estimates (random intercepts) from a fitted model
+person_theta <- function(model, person = NULL) {
+  effects <- lme4::ranef(model)
+
+  if(is.null(person)) {
+    person <- names(effects)[1]
+    if(length(effects) > 1) {
+      message("Using '", person, "' as the persons. Set 'person' to choose from: ",
+              paste(names(effects), collapse = ", "), ".")
+    }
+  } else if(length(person) != 1 || !person %in% names(effects)) {
+    stop("'person' must be one of the random effects in the model: ",
+         paste(names(effects), collapse = ", "), ".", call. = FALSE)
+  }
+
+  if(!"(Intercept)" %in% names(effects[[person]])) {
+    stop("The model has no random intercept for '", person, "'. Use 'theta' to provide person estimates.",
+         call. = FALSE)
+  }
+
+  effects[[person]][["(Intercept)"]]
+}
