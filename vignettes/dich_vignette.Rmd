@@ -30,7 +30,7 @@ mod2a <- eirm(formula = "r2 ~ -1 + situ + btype + mode + (1|id)", data = VerbAgg
 print(mod2a)
 ```
 
-It is possible to visualize the parameters using a person-item map with `plot(mod2a)`. Persons and items can be compared directly when the map shows difficulty: a person has a 50% chance of a positive response to an item with a difficulty equal to the person's ability.
+It is possible to visualize the parameters using a person-item map with `plot(mod2a)`. Persons and items can be compared directly when the map shows difficulty: a person has a 50% chance of a positive response to an item with a difficulty equal to the person's ability. The dots are the estimates, and the lines are their 95% confidence intervals. The dashed line is the mean of the estimated abilities, and the darker area reaches one standard deviation to each side.
 
 ```{r, echo = TRUE, eval = TRUE}
 plot(mod2a, difficulty = TRUE)

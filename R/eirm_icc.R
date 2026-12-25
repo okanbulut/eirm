@@ -16,8 +16,8 @@
 #' @details
 #' Item parameters refer to persons whose covariates have no effect (e.g., the reference group). If the model
 #' includes interactions between items and persons, they are averaged over persons. For polytomous
-#' data prepared with \code{\link{polyreformat}}, set \code{item = "polyitem"} to see each step of an item; test
-#' information does not apply to such data.
+#' data prepared with \code{\link{polyreformat}}, items have one row or curve for each step if the model gives their
+#' steps different parameters; test information does not apply to such data.
 #'
 #' @return \code{eirm_items} returns a data frame with the number of responses (n), easiness, difficulty,
 #' discrimination, and their standard errors. \code{eirm_icc} returns a ggplot2 object.

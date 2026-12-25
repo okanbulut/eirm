@@ -81,6 +81,16 @@ polyreformat <- function(data, id.var, long.format = FALSE, var.name = "item", v
   longdata <- data[rep(seq_len(n), length(nodes)), , drop = FALSE]
   rownames(longdata) <- NULL
   longdata$polycategory <- factor(rep(nodes, each = n), levels = nodes)
+  # Names of the steps for plots
+  if (is.character(coding)) {
+    steps <- categories[-1]
+    lower <- steps != categories[length(categories)]
+    attr(longdata$polycategory, "steps") <- if (coding == "adjacent") {
+      paste(categories[-length(categories)], "to", steps)
+    } else {
+      ifelse(lower, paste(steps, "or higher"), steps)
+    }
+  }
   longdata$polyresponse <- as.vector(codes[as.integer(data[[val.name]]), ])
   longdata$polyitem <- interaction(longdata[[var.name]], longdata$polycategory)
   longdata

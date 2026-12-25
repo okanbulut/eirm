@@ -5,7 +5,7 @@ This version is a major update. It adds two-parameter models, a set of functions
 ## Changes that affect existing code
 
 - With `difficulty = TRUE`, only item parameters change their sign, together with their z-values. Person parameters, such as the effect of gender, stay the same. Previously, all estimates changed their sign, but not their z-values.
-- `plot()` returns a new person-item map made with ggplot2. It replaces the code that was adapted from the eRm package, and shows confidence intervals. Person covariates are no longer shown among the items. The map can be modified like any other ggplot, but no longer with functions from base graphics.
+- `plot()` returns a new person-item map made with ggplot2. It replaces the code that was adapted from the eRm package, and shows the mean and standard deviation of the abilities and the confidence intervals of the items. The steps of polytomous items appear in the same row, each with its own colour. Person covariates are no longer shown among the items. The map can be modified like any other ggplot, but no longer with functions from base graphics.
 - `library(eirm)` attaches only lme4. If your code uses functions from blme, reshape2, or optimx, please load these packages yourself. The pipe `%>%` is no longer exported; use the pipe of R (`|>`) or load magrittr.
 - `engine = "blme"` needs the blme package to be installed. The Shiny app needs shiny and bslib.
 - The default optimizer is now `nloptwrap` instead of optimx. Estimates can differ in the third or fourth decimal. To get the previous results, install optimx and use `control = glmerControl(optimizer = "optimx", calc.derivs = FALSE, optCtrl = list(method = "nlminb", starttests = FALSE, kkt = FALSE))`.

@@ -95,11 +95,15 @@ test_that("sequential coding follows the steps through the categories", {
   second <- out[out$polycategory == "cat_yes", ]
   expect_equal(second$polyresponse, unname(c(no = NA, perhaps = 0, yes = 1)[as.character(second$resp)]))
 
+  expect_equal(attr(out$polycategory, "steps"), c("perhaps or higher", "yes"))
+  two <- polyreformat(small_verbagg, id.var = "id", val.name = "r2", coding = "sequential")
+  expect_equal(attr(two$polycategory, "steps"), "Y")
+
   # The same process written as a tree
   tree <- cbind(cat_perhaps = c(0, 1, 1), cat_yes = c(NA, 0, 1))
-  expect_equal(polyreformat(small_verbagg, id.var = "id", coding = tree), out)
+  expect_equal(polyreformat(small_verbagg, id.var = "id", coding = tree), out, ignore_attr = "steps")
   rownames(tree) <- c("no", "perhaps", "yes")
-  expect_equal(polyreformat(small_verbagg, id.var = "id", coding = tree[3:1, ]), out)
+  expect_equal(polyreformat(small_verbagg, id.var = "id", coding = tree[3:1, ]), out, ignore_attr = "steps")
 })
 
 test_that("unsuitable codings are explained", {

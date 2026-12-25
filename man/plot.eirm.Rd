@@ -16,7 +16,6 @@
   person = NULL,
   item = NULL,
   conf.int = 0.95,
-  bins = 30,
   ...
 )
 }
@@ -50,8 +49,6 @@ that the model implies, instead of the model parameters. This also adds random i
 
 \item{conf.int}{Confidence level of the intervals around the items, or NULL to omit them.}
 
-\item{bins}{Number of bins for the distribution of persons.}
-
 \item{...}{Not used.}
 }
 \value{
@@ -59,8 +56,17 @@ A ggplot2 object, which can be modified further.
 }
 \description{
 This function creates a person-item map for an object returned from the \code{\link{eirm}} function. The
-upper part shows how persons are distributed on the latent dimension, and the lower part shows the
-location of the items (or item covariates) with their confidence intervals on the same scale.
+upper part shows how persons are distributed on the latent dimension. The dashed line is the mean of the estimated
+abilities, and the darker area reaches one standard deviation to each side of it. The lower part shows the
+location of the items (or item parameters) on the same scale. The lines around them are confidence intervals.
+}
+\details{
+Persons are shown at their estimated latent trait, including the effects of person covariates.
+
+Items with more than two response categories, prepared with \code{\link{polyreformat}}, have one difficulty for
+each step from one category to another. If the model gives the steps of an item different parameters, the map shows
+them in the same row, with one colour and shape for each step. This needs \code{item} or a model with one
+parameter for each step (\code{polyitem}), as in the partial credit model.
 }
 \examples{
 data("VerbAgg")
@@ -68,6 +74,11 @@ mod0 <- eirm(formula = "r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)
 plot(mod0)
 plot(mod0, difficulty = TRUE) # Plot difficulty instead of easiness
 plot(mod0, difficulty = TRUE, item = "item") # Plot the items instead of the parameters
+
+# Partial credit model: one row for each item, with a mark for each step
+poly <- polyreformat(VerbAgg, id.var = "id", var.name = "item", val.name = "resp")
+pcm <- eirm("polyresponse ~ -1 + polyitem + (1|id)", data = poly, quick = TRUE)
+plot(pcm, difficulty = TRUE)
 }
 \seealso{
 \code{\link{eirm_zones}} for a plot that also shows the discrimination of items in two-parameter models.

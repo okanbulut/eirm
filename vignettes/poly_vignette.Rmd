@@ -66,6 +66,20 @@ mod2 <- eirm(formula = "polyresponse ~ -1 + btype + situ + mode +
 print(mod2)
 ```
 
+**Model 3:** This is the partial credit model, with one parameter for each step of each item. The variable `polyitem` combines the items with their steps. With `quick = TRUE`, the estimation is faster but approximate:
+
+```{r}
+pcm <- eirm(formula = "polyresponse ~ -1 + polyitem + (1|id)", data = VerbAgg2, quick = TRUE)
+```
+
+The person-item map shows the steps of each item in the same row. A person whose ability equals the difficulty of a step is equally likely to choose either of its two categories. The lines are 95% confidence intervals:
+
+```{r, fig.width = 7, fig.height = 7.5}
+plot(pcm, difficulty = TRUE)
+```
+
+The steps of an item do not have to be in order. For example, if the second step is easier than the first one, few persons choose the category in the middle.
+
 ## Other ways to code the responses
 
 By default, `polyreformat` compares each response category with the category below it (adjacent-category coding). With sequential coding, each threshold is a step that persons take one after another. Persons who said "perhaps" or "yes" passed the first step, and only they can take the second step from "perhaps" to "yes":
