@@ -15,7 +15,7 @@ vignette: >
 
 ```{r setup, echo = TRUE, eval = TRUE, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, eval = TRUE, message = FALSE, warning = FALSE)
-options(width = 800)
+options(width = 100)
 library("eirm")
 ```
 
@@ -28,7 +28,7 @@ The following example demonstrates how polytomous responses (no, perhaps, and ye
 ```{r, echo = TRUE, eval = TRUE}
 data("VerbAgg")
 
-VerbAgg2 <- polyreformat(data=VerbAgg, id.var = "id", long.format = FALSE, 
+VerbAgg2 <- polyreformat(data=VerbAgg, id.var = "id", wide = FALSE, 
                          var.name = "item", val.name = "resp")
 ```
 
@@ -45,22 +45,35 @@ and
 * If `polycategory` = "cat_yes" and `resp` = "yes", then `polyresponse` = 1
 
 
-**NOTE:** Although `polyreformat` is capable of reshaping wide-format data into long-format and reformat the long data for the analysis with `eirm`, a safer option is to transform the data from wide to long format before using `polyreformat`. The `melt` function from the `reshape2` package can easily transform wide data to long data. 
+**NOTE:** If the data are in a wide format, `polyreformat` can reshape them at the same time with `wide = TRUE`. To add item covariates while reshaping, use the `eirm_long` function first.
 
 Several polytomous models can be estimated using the reformatted data:
 
 **Model 1:** It explains only the first threshold (i.e., threshold from no to perhaps) based on explanatory variables:
 
-```{r, echo = TRUE, eval = FALSE}
+```{r, echo = TRUE, eval = TRUE}
 mod1 <- eirm(formula = "polyresponse ~ -1 + situ + btype + mode + (1|id)", 
              data = VerbAgg2)
+print(mod1)
 ```
 
 **Model 2:** It explains the first threshold (i.e., threshold from no to perhaps) and second threshold (perhaps to yes) based on explanatory variables:
 
-```{r, echo = TRUE, eval = FALSE}
+```{r, echo = TRUE, eval = TRUE}
 mod2 <- eirm(formula = "polyresponse ~ -1 + btype + situ + mode + 
              polycategory + polycategory:btype + (1|id)", 
              data = VerbAgg2)
+print(mod2)
 ```
 
+## Other ways to code the responses
+
+By default, `polyreformat` compares each response category with the category below it (adjacent-category coding). With sequential coding, each threshold is a step that persons take one after another. Persons who said "perhaps" or "yes" passed the first step, and only they can take the second step from "perhaps" to "yes":
+
+```{r}
+VerbAgg3 <- polyreformat(data = VerbAgg, id.var = "id", coding = "sequential")
+mod3 <- eirm(formula = "polyresponse ~ -1 + polycategory + btype + (1|id)", data = VerbAgg3)
+print(mod3)
+```
+
+Any other response process can be described with a matrix that has one row for each category and one column for each decision. See `?polyreformat` for an example.

@@ -20,4 +20,35 @@ navbar:
         href: articles/dich_vignette.html
       - text: 'Explanatory IRT for Polytomous Data'
         href: articles/poly_vignette.html
+      - text: 'Interpretation and Further Analyses'
+        href: articles/analysis_vignette.html
 
+reference:
+- title: Estimation
+  contents:
+  - eirm
+  - print.eirm
+  - eirm-methods
+- title: Interpretation and plots
+  contents:
+  - eirm_interpret
+  - plot.eirm
+  - marginalplot
+  - eirm_icc
+- title: Further analyses
+  contents:
+  - eirm_compare
+  - eirm_dif
+  - eirm_ability
+  - eirm_fit
+  - eirm_hte
+- title: Data
+  contents:
+  - eirm_long
+  - polyreformat
+  - eirm_simulate
+  - VerbAggWide
+  - testdata
+- title: Shiny app
+  contents:
+  - eirmShiny

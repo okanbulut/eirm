@@ -1,0 +1,71 @@
+/* Navy to blue comes from the eirm logo. Teal and amber carry meaning: higher and lower odds. */
+:root {
+  --navy: #14305f; --blue: #234f97; --sky: #4472c4; --mist: #eef2f9; --line: #d5ddea;
+  --up: #1f7a69; --down: #b8621b; --none: #75819a; --ink: #18233a; --soft: #536079; --surface: #fff;
+}
+[data-bs-theme="dark"] {
+  --mist: #18233a; --line: #33425f; --up: #5cc3ae; --down: #f0a35e; --none: #93a0b8; --ink: #e8edf7; --soft: #aab6cc;
+  --surface: #101a2e; --sky: #8fb0ea;
+}
+body { color: var(--ink); background: var(--surface); font-family: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Ubuntu, sans-serif; }
+.navbar { background: linear-gradient(100deg, var(--navy), var(--blue)) !important; padding-block: .5rem; }
+input[type="checkbox"], input[type="radio"] { border: 1.5px solid var(--none) !important; }
+.navbar .navbar-brand { color: #fff !important; font-weight: 700; font-size: 1.35rem; }
+.navbar .nav-link { color: #d4dff3 !important; border-radius: .4rem; padding-inline: .8rem !important; }
+.navbar .nav-link:hover { color: #fff !important; }
+.navbar .nav-link.active { color: #fff !important; background: rgb(255 255 255 / .16); }
+.navbar .nav-underline .nav-link { border-bottom: 0; }
+.navbar bslib-input-dark-mode { --text-1: #fff; --text-2: #d4dff3; }
+.navbar .navbar-toggle, .navbar .navbar-toggler { border-color: rgb(255 255 255 / .4); }
+.navbar .icon-bar { background: #fff !important; }
+.navbar .navbar-toggler-icon { filter: invert(1) brightness(2); }
+.tab-content > .tab-pane { padding-top: .5rem; }
+
+/* The model, always in view: blue is about items, teal about persons */
+.model-strip { background: var(--mist); border-bottom: 1px solid var(--line); padding: .8rem 1.5rem; display: flex; gap: .5rem 1.25rem; align-items: baseline; flex-wrap: wrap; margin: 0 -1.5rem 1rem; }
+.model-strip code { font-size: 1.05rem; color: var(--ink); background: none; padding: 0; overflow-wrap: anywhere; }
+.model-strip .facts { color: var(--soft); font-size: .92rem; display: flex; gap: .25rem 1rem; flex-wrap: wrap; }
+
+h2 { font-size: 1.35rem; font-weight: 650; margin: 0 0 .35rem; }
+h3 { font-size: 1.05rem; font-weight: 650; margin: 1.5rem 0 .3rem; }
+.hint { color: var(--soft); max-width: 72ch; }
+.sidebar { background: var(--mist) !important; }
+.sidebar h3:first-child { margin-top: 0; }
+.btn-primary { background: var(--blue); border-color: var(--blue); }
+.btn-primary:hover { background: var(--navy); border-color: var(--navy); }
+:focus-visible { outline: 3px solid var(--sky) !important; outline-offset: 2px; }
+.empty { border: 1px dashed var(--line); border-radius: .6rem; padding: 2.5rem 1.5rem; text-align: center; color: var(--soft); }
+.notice { border-left: 4px solid var(--down); background: var(--mist); padding: .7rem 1rem; margin-bottom: 1rem; }
+
+.table-scroll { overflow-x: auto; }
+.eirm-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-bottom: 1rem; }
+.eirm-table th { text-align: left; font-weight: 600; color: var(--soft); border-bottom: 2px solid var(--line); padding: .45rem .75rem; white-space: nowrap; }
+.eirm-table td { border-bottom: 1px solid var(--line); padding: .42rem .75rem; white-space: nowrap; }
+.eirm-table .num { text-align: right; }
+.eirm-table .is-significant td { font-weight: 600; }
+.eirm-table .is-significant td:first-child { box-shadow: inset 4px 0 0 var(--sky); }
+
+.effects { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.effect { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(8rem, 1fr) 7.5rem; gap: 1.5rem; align-items: center; padding: .85rem 0; border-top: 1px solid var(--line); --tone: var(--none); }
+.effect-up { --tone: var(--up); } .effect-down { --tone: var(--down); } .effect-level { --tone: var(--sky); }
+.effect p { margin: .1rem 0 .25rem; max-width: 65ch; }
+.effect-details { color: var(--soft); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 0 1.1rem; font-variant-numeric: tabular-nums; }
+.effect-bar { position: relative; height: 1.1rem; }
+.effect-bar::before { content: ""; position: absolute; left: 50%; top: -.45rem; bottom: -.45rem; border-left: 1px solid var(--none); }
+.effect-bar i { position: absolute; top: 0; bottom: 0; background: var(--tone); border-radius: 2px; min-width: 2px; }
+.effect-size { text-align: right; }
+.effect-size b { display: block; font-size: 1.4rem; line-height: 1.15; color: var(--tone); font-variant-numeric: tabular-nums; }
+.effect-size span { color: var(--soft); font-size: .85rem; }
+
+.shiny-plot-output { background: #fff; border-radius: .5rem; overflow: hidden; }
+pre { background: var(--mist); color: var(--ink); border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; white-space: pre-wrap; }
+.about { max-width: 72ch; }
+@media (max-width: 700px) {
+  .effect { grid-template-columns: 1fr auto; gap: .75rem; }
+  .effect-text { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.report { max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.5; }
+.report h2 { margin-top: 2.25rem; }
+.report img { max-width: 100%; height: auto; }
