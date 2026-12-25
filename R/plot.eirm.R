@@ -14,7 +14,7 @@
 #' and use them when creating a person-item map.
 #' @param sorted Whether the parameters should be sorted in the plot (default: TRUE).
 #' @param main Main title for the person-item map.
-#' @param latdim Label of the x-axis, i.e., the latent dimension.
+#' @param latdim Label of the x-axis, i.e., the name of the latent trait.
 #' @param pplabel Label for the upper part displaying the person parameter distribution.
 #' @param cex.gen A numerical value giving the amount by which plotting text and symbols should
 #' be magnified (default: 1).
@@ -39,7 +39,7 @@
 #' @export
 
 plot.eirm <- function(x, difficulty = FALSE, sorted = TRUE, theta = NULL, main = "Person-Item Map",
-                      latdim = "Latent Dimension", pplabel = "Ability distribution",
+                      latdim = "Latent Trait", pplabel = "Ability Distribution",
                       cex.gen = 1, person = NULL, item = NULL, conf.int = 0.95, bins = 30, ...) {
   check_eirm(x)
 

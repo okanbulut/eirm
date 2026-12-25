@@ -3,7 +3,8 @@
 #' Shows item difficulty, item discrimination, and the distribution of persons on a single scale. Each item
 #' is a bar that covers its transition zone: the part of the latent trait where the probability of a response
 #' rises from 25\% to 75\%. The mark inside the bar is the difficulty, and the length of the bar shows the
-#' discrimination: the shorter the bar, the more sharply the item separates persons.
+#' discrimination: the shorter the bar, the more sharply the item separates persons. The dashed line is the mean of the
+#' estimated abilities, and the darker area reaches one standard deviation to each side of it.
 #'
 #' @param x An object returned from the \code{\link{eirm}} function, usually a two-parameter model that was
 #' estimated with the argument \code{discrimination}.
@@ -16,7 +17,7 @@
 #' @param labels Whether to print the discrimination of each item and the percentage of persons in its zone
 #' next to the bars (default: TRUE).
 #' @param main Main title of the plot.
-#' @param latdim Label of the x-axis, i.e., the latent dimension.
+#' @param latdim Label of the x-axis, i.e., the name of the latent trait (default: "Latent Trait").
 #' @param cex.gen A numerical value giving the amount by which plotting text and symbols should
 #' be magnified (default: 1).
 #'
@@ -51,10 +52,13 @@
 #' # A wider zone, and shading over the whole scale
 #' eirm_zones(mod, prob = c(0.1, 0.9))
 #' eirm_zones(mod, full = TRUE)
+#'
+#' # Name the latent trait
+#' eirm_zones(mod, latdim = "Verbal Aggression")
 #' @export
 
 eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorted = TRUE, labels = TRUE,
-                       main = "Transition Zones", latdim = "Latent Dimension", cex.gen = 1) {
+                       main = "Transition Zones", latdim = "Latent Trait", cex.gen = 1) {
   check_eirm(x)
   if (!is.numeric(prob) || length(prob) != 2 || anyNA(prob) || any(prob <= 0 | prob >= 1) || prob[1] == prob[2]) {
     stop("'prob' must be two different probabilities between 0 and 1.", call. = FALSE)
@@ -77,9 +81,12 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
   limits <- if (full) c(0, 1) else prob
 
   base <- n + 0.8
-  height <- max(n / 3.5, 1)
+  height <- max(n / 3.5, 2.2)
   density <- stats::density(theta, from = range[1], to = range[2])
   persons <- data.frame(x = density$x, y = base + height * density$y / max(density$y))
+  center <- mean(theta)
+  spread <- stats::sd(theta)
+  middle <- persons[abs(persons$x - center) <= spread, ]
 
   text <- 3.3 * cex.gen
   p <- ggplot(zones)
@@ -91,9 +98,26 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
   p <- p +
     ggplot2::geom_ribbon(aes(x = .data$x, ymin = base, ymax = .data$y), data = persons,
                          fill = eirm_colours[["light"]]) +
+    ggplot2::geom_ribbon(aes(x = .data$x, ymin = base, ymax = .data$y), data = middle, fill = "#7F9FD9") +
     ggplot2::geom_line(aes(x = .data$x, y = .data$y), data = persons, colour = eirm_colours[["blue"]]) +
+    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), size = text, fontface = "bold",
+                       colour = "white", lineheight = 0.9,
+                       data = data.frame(x = center + c(-0.5, 0.5) * spread, y = base + 0.2 * height,
+                                         label = paste0(c("-1 SD", "+1 SD"), "\n(", two_digits(spread), ")"))) +
     ggplot2::geom_rect(aes(xmin = .data$left, xmax = .data$right, ymin = .data$y - 0.3, ymax = .data$y + 0.3,
                            fill = .data$probability), data = shades) +
+    # The mean is prominent in the distribution and faint behind the items
+    ggplot2::geom_segment(aes(x = .data$x, xend = .data$x, y = .data$y, yend = .data$yend, alpha = .data$alpha,
+                              linewidth = .data$linewidth),
+                          data = data.frame(x = center, y = c(0.4, base), yend = c(base, base + 1.05 * height),
+                                            alpha = c(0.35, 1), linewidth = c(0.5, 1) * cex.gen),
+                          colour = eirm_colours[["navy"]], linetype = "dashed") +
+    ggplot2::scale_alpha_identity() +
+    ggplot2::scale_linewidth_identity() +
+    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), size = 1.15 * text, fontface = "bold",
+                       colour = eirm_colours[["navy"]], vjust = 0,
+                       data = data.frame(x = center, y = base + 1.08 * height,
+                                         label = paste("Mean =", two_digits(center)))) +
     ggplot2::geom_segment(aes(x = .data$difficulty, xend = .data$difficulty,
                               y = .data$y - 0.4, yend = .data$y + 0.4),
                           colour = eirm_colours[["navy"]], linewidth = 1.1 * cex.gen) +
@@ -101,14 +125,14 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
                                  breaks = c(limits[1], mean(limits), limits[2]), labels = percent,
                                  name = "Probability of a response") +
     ggplot2::scale_y_continuous(breaks = zones$y, labels = as.character(zones$item),
-                                expand = ggplot2::expansion(add = c(0.6, 0.3))) +
+                                expand = ggplot2::expansion(add = c(0.6, max(0.12 * height, 0.4)))) +
     ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), hjust = 0, vjust = 1, size = text,
                        fontface = "bold", colour = "#3C4657",
                        data = data.frame(x = range[1], y = base + height,
-                                         label = paste0("Ability distribution\n(", length(theta), " persons)"))) +
+                                         label = paste0("Ability Distribution\n(", length(theta), " persons)"))) +
     ggplot2::labs(title = main, x = latdim, y = "Items",
-                  subtitle = paste0("Bar = zone where the probability of a response rises from ", percent(prob[1]), " to ",
-                                    percent(prob[2]), ". Mark = difficulty.\nA shorter bar means a higher discrimination.")) +
+                  subtitle = paste0("Bar = Zone where the probability of a response rises from ", percent(prob[1]), " to ",
+                                    percent(prob[2]), ". Mark = Difficulty.\nDisc. = Item discrimination. The higher it is, the shorter the bar.")) +
     theme_eirm(12 * cex.gen) +
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
                    # Centered on the items, not on the whole plot
@@ -120,7 +144,7 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
   if (labels) {
     values <- data.frame(x = rep(columns, each = n), y = zones$y,
                          label = c(formatC(zones$discrimination, format = "f", digits = 2), percent(zones$persons)))
-    heads <- data.frame(x = columns, y = base + 0.1, label = c("Discrimi-\nnation", "Persons\nin zone"))
+    heads <- data.frame(x = columns, y = base + 0.1, label = c("Disc.", "Persons\nin Zone"))
     p <- p +
       ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), data = values, hjust = 1,
                          size = text, colour = "#3C4657") +
@@ -159,3 +183,6 @@ zone_table <- function(items, theta, prob) {
 }
 
 percent <- function(x) paste0(round(100 * x), "%")
+
+# Two decimals, without a minus sign in front of zero
+two_digits <- function(x) formatC(round(x, 2) + 0, format = "f", digits = 2)

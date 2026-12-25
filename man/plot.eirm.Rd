@@ -10,8 +10,8 @@
   sorted = TRUE,
   theta = NULL,
   main = "Person-Item Map",
-  latdim = "Latent Dimension",
-  pplabel = "Ability distribution",
+  latdim = "Latent Trait",
+  pplabel = "Ability Distribution",
   cex.gen = 1,
   person = NULL,
   item = NULL,
@@ -35,7 +35,7 @@ and use them when creating a person-item map.}
 
 \item{main}{Main title for the person-item map.}
 
-\item{latdim}{Label of the x-axis, i.e., the latent dimension.}
+\item{latdim}{Label of the x-axis, i.e., the name of the latent trait.}
 
 \item{pplabel}{Label for the upper part displaying the person parameter distribution.}
 

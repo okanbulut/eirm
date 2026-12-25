@@ -86,6 +86,15 @@ test_that("transition zones end where the model reaches the probabilities", {
   expect_equal(order(zones$width), order(-zones$discrimination))
   expect_false(is.unsorted(zones$difficulty))
 
+  # The labels follow the model and the cutoffs
+  text <- function(p) unlist(lapply(built(p)$data, function(layer) layer$label))
+  ability <- eirm_ability(mod, covariates = TRUE)$ability
+  expect_true(paste("Mean =", two_digits(mean(ability))) %in% text(p))
+  expect_true(paste0("+1 SD\n(", two_digits(sd(ability)), ")") %in% text(p))
+  expect_equal(p$labels$x, "Latent Trait")
+  expect_match(eirm_zones(mod, prob = c(0.1, 0.9))$labels$subtitle, "from 10% to 90%")
+  expect_equal(two_digits(-0.001), "0.00")
+
   # Persons inside a zone have predicted probabilities between its ends, including their covariates
   probability <- predict(mod)
   inside <- tapply(probability >= 0.25 & probability <= 0.75, VerbAgg$item, mean)

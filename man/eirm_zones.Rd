@@ -12,7 +12,7 @@ eirm_zones(
   sorted = TRUE,
   labels = TRUE,
   main = "Transition Zones",
-  latdim = "Latent Dimension",
+  latdim = "Latent Trait",
   cex.gen = 1
 )
 }
@@ -35,7 +35,7 @@ next to the bars (default: TRUE).}
 
 \item{main}{Main title of the plot.}
 
-\item{latdim}{Label of the x-axis, i.e., the latent dimension.}
+\item{latdim}{Label of the x-axis, i.e., the name of the latent trait (default: "Latent Trait").}
 
 \item{cex.gen}{A numerical value giving the amount by which plotting text and symbols should
 be magnified (default: 1).}
@@ -48,7 +48,8 @@ and upper end, width, and the proportion of persons inside.
 Shows item difficulty, item discrimination, and the distribution of persons on a single scale. Each item
 is a bar that covers its transition zone: the part of the latent trait where the probability of a response
 rises from 25\% to 75\%. The mark inside the bar is the difficulty, and the length of the bar shows the
-discrimination: the shorter the bar, the more sharply the item separates persons.
+discrimination: the shorter the bar, the more sharply the item separates persons. The dashed line is the mean of the
+estimated abilities, and the darker area reaches one standard deviation to each side of it.
 }
 \details{
 A person-item map places persons and items on the same scale. This is enough for the Rasch model, where the
@@ -77,6 +78,9 @@ head(zones$data)
 # A wider zone, and shading over the whole scale
 eirm_zones(mod, prob = c(0.1, 0.9))
 eirm_zones(mod, full = TRUE)
+
+# Name the latent trait
+eirm_zones(mod, latdim = "Verbal Aggression")
 }
 \seealso{
 \code{\link{plot.eirm}} for person-item maps and \code{\link{eirm_icc}} for item characteristic curves.
