@@ -22,6 +22,8 @@ navbar:
         href: articles/poly_vignette.html
       - text: 'Interpretation and Further Analyses'
         href: articles/analysis_vignette.html
+      - text: 'Transition Zone Plot for 2PL Models'
+        href: articles/zones_vignette.html
 
 reference:
 - title: Estimation

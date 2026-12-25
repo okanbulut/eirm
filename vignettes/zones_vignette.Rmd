@@ -1,0 +1,103 @@
+---
+title: "The Transition Zone Plot for 2PL Models"
+author: "Okan Bulut"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+description: >
+  How to read and customize a figure that shows item difficulty, item
+  discrimination, and the ability distribution on one scale.
+vignette: >
+  %\VignetteIndexEntry{The Transition Zone Plot for 2PL Models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 8, fig.height = 7, out.width = "100%")
+options(width = 100)
+library("eirm")
+```
+
+## Why another figure?
+
+A person-item map places persons and items on the same scale. This works well for the Rasch model, where the distance between a person and an item is all we need to know: it determines the probability of a response.
+
+In the two-parameter logistic (2PL) model, items also differ in their discrimination, and the same distance can stand for different probabilities. We estimate a 2PL model for the verbal aggression data to see an example:
+
+```{r}
+data("VerbAgg")
+mod <- eirm(r2 ~ -1 + item + (1 | id), data = VerbAgg, discrimination = "item")
+
+items <- eirm_items(mod)
+two <- subset(items, item %in% c("S1DoScold", "S3WantCurse"),
+              select = c(item, difficulty, discrimination))
+
+# The probability of a response for persons who are one unit above the difficulty of each item
+two$probability <- plogis(two$discrimination * 1)
+two
+```
+
+Both probabilities belong to persons who are equally far above the item, but they are not the same. A map that shows only the difficulty hides this difference.
+
+## Read the figure
+
+The transition zone plot shows the difficulty, the discrimination, and the persons together:
+
+```{r}
+eirm_zones(mod, latdim = "Verbal Aggression")
+```
+
+- **The curve at the top** is the distribution of the estimated abilities. The dashed line is their mean, and the darker area reaches one standard deviation to each side.
+- **Each bar** is the transition zone of an item: the part of the scale where the probability of a response rises from 25% to 75%.
+- **The mark inside a bar** is the difficulty, where the probability is 50%.
+- **The length of a bar** shows the discrimination. A short bar means that the probability rises quickly, so the item separates persons sharply. The column "Disc." gives the value.
+- **"Persons in Zone"** is the percentage of persons whose ability lies inside the bar. The item tells us the most about these persons.
+
+An item can have a high discrimination and still tell us little about a sample, if its zone lies where there are few persons. The item at the top of the figure is an example of a zone that most persons do not reach.
+
+## How the zone is defined
+
+For an item with discrimination $a$ and difficulty $b$, the zone between the probabilities $p_1$ and $p_2$ is
+
+$$\left[\; b + \frac{\text{logit}(p_1)}{a}, \;\; b + \frac{\text{logit}(p_2)}{a} \;\right].$$
+
+With 25% and 75%, the zone is $2 \log(3) / a \approx 2.2 / a$ wide. The discrimination, which usually has no place on the scale of the persons, becomes a length on this scale.
+
+The probability never reaches 0% or 100%, so a zone needs limits. The limits are a convention, not a result of the model. The default is symmetric around the difficulty, and an item gives at least 75% of its maximum information to the persons in this zone, because the information is proportional to $p(1 - p)$ and $0.25 \times 0.75$ is 75% of $0.5 \times 0.5$.
+
+## Choose another zone
+
+Use `prob` to set other limits. The figure describes the limits that you choose:
+
+```{r}
+eirm_zones(mod, prob = c(0.10, 0.90))
+```
+
+With `full = TRUE`, each item is shaded over the whole scale, and the zone stays visible as the thicker part:
+
+```{r}
+eirm_zones(mod, full = TRUE)
+```
+
+## Use the numbers
+
+The figure is a ggplot2 object, and its element `data` contains the zones. For example, these items have the most persons in their zones:
+
+```{r}
+zones <- eirm_zones(mod)$data
+columns <- c("item", "difficulty", "discrimination", "lower", "upper", "persons")
+head(zones[order(-zones$persons), columns], 5)
+```
+
+Items with long zones appear at the top of this list, because a long zone covers more persons. A high percentage is therefore not a sign of a good item by itself. Read it together with the discrimination: the best items for a sample have a high discrimination and a zone where many persons are.
+
+## The Rasch model as a special case
+
+The function also accepts models without discriminations. All zones then have the same length, and the figure shows the same information as a person-item map:
+
+```{r}
+rasch <- eirm(r2 ~ -1 + item + (1 | id), data = VerbAgg, engine = "mml")
+eirm_zones(rasch)
+```
+
+Bars of different models should not be compared directly. The 2PL model sets the standard deviation of the latent trait to 1, whereas the Rasch model sets the discrimination to 1 and estimates the standard deviation, so the two scales have different units.

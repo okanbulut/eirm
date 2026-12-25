@@ -204,3 +204,5 @@ The vignettes show more examples:
     with ordinal data (e.g., 1 = No, 2 = Maybe, 3 = Yes)
 3.  Interpreting models, estimating 2PL models, comparing models, and
     testing for DIF: `vignette("analysis_vignette", package = "eirm")`
+4.  Reading and customizing the transition zone plot:
+    `vignette("zones_vignette", package = "eirm")`
