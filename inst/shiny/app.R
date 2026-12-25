@@ -103,6 +103,7 @@ ui <- page_navbar(
     verbatimTextOutput("code")),
 
   nav_panel("About", div(class = "about",
+    img(src = "logo.svg", alt = "eirm logo", width = 110),
     h2("About eirm"),
     p("Version", as.character(utils::packageVersion("eirm")), "of the package, with an entirely new version of the app."),
     p("The eirm package estimates explanatory item response models: how characteristics of items and persons explain responses."),

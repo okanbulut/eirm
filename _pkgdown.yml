@@ -1,29 +1,53 @@
+url: https://okanbulut.github.io/eirm/
+
 authors:
   Okan Bulut:
     href: https://github.com/okanbulut
 
-destination: docs
-
 template:
   bootstrap: 5
-  bootswatch: cosmo
-
+  bslib:
+    primary: "#234f97"
+    link-color: "#234f97"
+    body-color: "#18233a"
+    headings-color: "#14305f"
+    border-radius: 6px
+home:
+  sidebar: false
 navbar:
-  left:
-  - text: News
-    href: news/index.html
-  - text: Reference
-    href: reference/index.html
-  - text: Examples
-    menu:
-      - text: 'Explanatory IRT for Dichotomous Data'
+  structure:
+    left: [start, guides, reference, news]
+    right: [search, github]
+  components:
+    start:
+      text: Get started
+      href: articles/dich_vignette.html
+    guides:
+      text: Guides
+      menu:
+      - text: Models
+      - text: Dichotomous responses
         href: articles/dich_vignette.html
-      - text: 'Explanatory IRT for Polytomous Data'
+      - text: Polytomous responses
         href: articles/poly_vignette.html
-      - text: 'Interpretation and Further Analyses'
+      - text: -------
+      - text: Results
+      - text: Interpretation and further analyses
         href: articles/analysis_vignette.html
-      - text: 'Transition Zone Plot for 2PL Models'
+      - text: Transition zone plot for 2PL models
         href: articles/zones_vignette.html
+    news:
+      text: What's new
+      href: news/index.html
+    github:
+      icon: fa-github
+      href: https://github.com/okanbulut/eirm
+      aria-label: GitHub
+articles:
+- title: Models
+  contents: [dich_vignette, poly_vignette]
+- title: Results
+  contents: [analysis_vignette, zones_vignette]
 
 reference:
 - title: Estimation

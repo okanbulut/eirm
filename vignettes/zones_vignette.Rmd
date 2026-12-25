@@ -32,7 +32,7 @@ items <- eirm_items(mod)
 two <- subset(items, item %in% c("S1DoScold", "S3WantCurse"),
               select = c(item, difficulty, discrimination))
 
-# The probability of a response for persons who are one unit above the difficulty of each item
+# Probability of a response one unit above the difficulty of each item
 two$probability <- plogis(two$discrimination * 1)
 two
 ```
