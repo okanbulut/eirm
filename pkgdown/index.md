@@ -12,8 +12,10 @@ title: Explanatory item response modeling in R
 eirm estimates explanatory item response models in R, and tells you what the results mean in plain language.
 
 ```r
-install.packages("eirm")
+remotes::install_github("okanbulut/eirm")
 ```
+
+[Version 1.0.0 is on GitHub now and will follow on CRAN. `install.packages("eirm")` may still give you the previous version.]{.install-note}
 
 [Get started](articles/dich_vignette.html){.btn .btn-primary} [See all functions](reference/index.html){.btn .btn-outline-primary}
 
