@@ -16,7 +16,7 @@ vignette: >
 ```{r setup, echo = TRUE, eval = TRUE, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, eval = TRUE, message = FALSE, warning = FALSE,
                       fig.width = 9, fig.height = 6)
-options(width = 800)
+options(width = 100)
 library("eirm")
 ```
 
@@ -30,13 +30,19 @@ mod2a <- eirm(formula = "r2 ~ -1 + situ + btype + mode + (1|id)", data = VerbAgg
 print(mod2a)
 ```
 
-It is possible to visualize the parameters using an item-person map using `plot(mod2a)`, which returns the following plot:
+It is possible to visualize the parameters using a person-item map with `plot(mod2a)`. Persons and items can be compared directly when the map shows difficulty: a person has a 50% chance of a positive response to an item with a difficulty equal to the person's ability.
 
 ```{r, echo = TRUE, eval = TRUE}
-plot(mod2a)
+plot(mod2a, difficulty = TRUE)
 ```
 
-In addition to the item-person map, we can also visualize the marginal effects in the model using the `marginalplot` function. This plot uses the [ggeffects](https://strengejacke.github.io/ggeffects/index.html) package to calculate the marginal effects and the [ggplot2](https://ggplot2.tidyverse.org/) package to create a plot. The following code will return a marginal effect plot with the three explanatory variables in `mod2a`.
+The estimates are in logits. The `eirm_interpret` function explains them in terms of odds:
+
+```{r}
+eirm_interpret(mod2a, outcome = "an aggressive response")
+```
+
+We can also visualize the probabilities that the model predicts using the `marginalplot` function. The following code returns a plot with the three explanatory variables in `mod2a`.
 
 ```{r, echo = TRUE, eval = TRUE}
 marginalplot(mod2a, predictors = c("situ", "btype", "mode"))
@@ -47,5 +53,5 @@ Lastly, we can compare nested explanatory models with each other. The following 
 ```{r, echo = TRUE, eval = TRUE}
 mod2b <- eirm(formula = "r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)
 
-anova(mod2a$model, mod2b$model)
+eirm_compare(mod2a, mod2b)
 ```

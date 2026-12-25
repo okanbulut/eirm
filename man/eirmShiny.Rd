@@ -2,17 +2,25 @@
 % Please edit documentation in R/eirmShiny.R
 \name{eirmShiny}
 \alias{eirmShiny}
-\title{Graphical user interface (GUI) of the eirm function}
+\title{Graphical user interface (GUI) of the eirm package}
 \usage{
-eirmShiny()
+eirmShiny(launch.browser = TRUE, ...)
+}
+\arguments{
+\item{launch.browser}{Whether to open the application in a web browser.}
+
+\item{...}{Other arguments for \code{\link[shiny]{runApp}}, such as \code{port}.}
 }
 \description{
-An interactive Shiny application for running the eirm function. The application allows users
-to import the (long-format) response data, define the response variable and predictors, and
-run the estimation, and produce the output, as well as the item-person plot, on the screen.
+An interactive Shiny application for explanatory item response modeling. Users can import response data in a
+wide or long format (or open an example), choose the variables and a model from menus, and see the
+estimated parameters, model fit, and plots. The application also shows the R code of the analysis.
+}
+\details{
+The application needs the packages \pkg{shiny} and \pkg{bslib}, as well as \pkg{readxl} for Excel files.
 }
 \examples{
-\dontrun{
-eirmShiny()
+if (interactive()) {
+  eirmShiny()
 }
 }

@@ -1,0 +1,118 @@
+---
+title: "Interpretation and Further Analyses"
+author: "Okan Bulut"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+description: >
+  How to interpret explanatory IRT models as odds ratios, estimate
+  two-parameter models, compare models, and test for DIF.
+vignette: >
+  %\VignetteIndexEntry{Interpretation and Further Analyses}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 8, fig.height = 5)
+options(width = 100)
+library("eirm")
+```
+
+This vignette shows what you can do with a model once it is estimated. The examples use the verbal aggression data, where 316 persons answered whether they would react aggressively in 24 situations.
+
+```{r}
+data("VerbAgg")
+lltm <- eirm(r2 ~ -1 + btype + situ + mode + Gender + (1 | id), data = VerbAgg)
+```
+
+## Interpret the parameters
+
+Estimates from explanatory IRT models are log-odds (logits), which are hard to interpret directly. Their exponential is easier to understand: it is the number by which the odds of a response are multiplied. `eirm_interpret` does the calculation and explains each parameter:
+
+```{r}
+effects <- eirm_interpret(lltm, outcome = "an aggressive response")
+effects
+```
+
+In a console that supports colours, significant effects are green if they increase the odds and red if they decrease them.
+
+```{r}
+plot(effects)
+```
+
+An odds ratio of 2 means that the *odds* double, not the probability. To see probabilities, use `marginalplot`:
+
+```{r}
+marginalplot(lltm, predictors = c("btype", "Gender"))
+```
+
+## Compare models
+
+How well do the item covariates explain the differences between items? The Rasch model has a parameter for each item, so it is the best that any set of item covariates could do:
+
+```{r}
+rasch <- eirm(r2 ~ -1 + item + Gender + (1 | id), data = VerbAgg, engine = "mml")
+lltm <- eirm(r2 ~ -1 + btype + situ + mode + Gender + (1 | id), data = VerbAgg, engine = "mml")
+eirm_compare(rasch, lltm, item = "item")
+```
+
+`R2.items` shows that the three covariates explain most of the differences between items, but the test shows that the Rasch model still fits better. Both models use `engine = "mml"`, which is faster and more accurate for models with a single random effect for persons.
+
+## Let items discriminate differently
+
+The Rasch model assumes that all items measure the latent trait equally well. A two-parameter model estimates a discrimination for each item:
+
+```{r}
+two <- eirm(r2 ~ -1 + item + Gender + (1 | id), data = VerbAgg, discrimination = "item")
+print(two, difficulty = TRUE, digits = 3)
+eirm_compare(rasch, two)
+```
+
+The latent trait has a standard deviation of 1 in this model, and the effect of gender is on the same scale. Discriminations can also be explained by item covariates, for example, with `discrimination = ~ btype`.
+
+A person-item map cannot show such a model completely, because the distance between a person and an item no longer determines the probability of a response. The transition zone plot shows difficulty, discrimination, and persons on one scale. Each bar covers the part of the latent trait where the probability rises from 25% to 75%. Items with a high discrimination have short bars, and they are most informative for the persons inside:
+
+```{r, fig.height = 7.5}
+eirm_zones(two, item = "item")
+```
+
+The limits of the zone are a convention. They can be changed, for example, with `prob = c(0.1, 0.9)`, and `full = TRUE` shades each item over the whole scale.
+
+The item characteristic curves show the same model in more detail:
+
+```{r, fig.height = 7}
+eirm_icc(two, item = "item")
+```
+
+## Check the items
+
+`eirm_fit` shows how well the responses to each item agree with the model:
+
+```{r, fig.height = 6}
+plot(eirm_fit(rasch, item = "item"))
+```
+
+`eirm_dif` tests whether items are easier or harder for one group than the overall difference between the groups suggests:
+
+```{r, fig.height = 6}
+dif <- eirm_dif(VerbAgg, response = "r2", item = "item", person = "id", group = "Gender")
+plot(dif)
+```
+
+## Persons
+
+`eirm_ability` returns the estimates of the latent trait with their standard errors, as well as the reliability:
+
+```{r}
+eirm_ability(rasch)
+```
+
+## Treatment effects that vary across items
+
+In experiments, a treatment can affect some items more than others. `eirm_hte` estimates the average effect and how much it varies. Here, we simulate data with `eirm_simulate`:
+
+```{r}
+set.seed(1)
+experiment <- eirm_simulate(n.persons = 300, n.items = 15, group.effect = 0.3, dif = rnorm(15, 0, 0.5))
+eirm_hte(experiment, response = "response", item = "item", person = "person", treatment = "group")
+```
