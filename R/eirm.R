@@ -62,8 +62,20 @@ eirm <- function(formula, data, engine = "lme4", na.action = "na.omit", weights 
   # Set the number of digits to 3
   options(digits=3)
 
+  if(!is.character(engine) || length(engine) != 1 || !engine %in% c("lme4", "blme")) {
+    stop("'engine' must be either \"lme4\" or \"blme\".", call. = FALSE)
+  }
+
   # Set the formula
   eirm_formula <- as.formula(formula)
+
+  # glmer and bglmer look these arguments up in the environment of the formula. Without this step,
+  # they are not found when the formula was created outside of this function.
+  formula_env <- new.env(parent = environment(eirm_formula))
+  formula_env$mustart <- mustart
+  formula_env$etastart <- etastart
+  if(!is.null(weights)) formula_env$weights <- weights
+  environment(eirm_formula) <- formula_env
 
   if(engine == "lme4") {
     if(is.null(weights)) {

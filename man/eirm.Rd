@@ -14,8 +14,8 @@ eirm(
   etastart = NULL,
   cov.prior = "wishart",
   fixef.prior = NULL,
-  control = glmerControl(optimizer = "optimx", calc.derivs = FALSE, optCtrl =
-    list(method = "nlminb", starttests = FALSE, kkt = FALSE))
+  control = glmerControl(optimizer = "optimx", calc.derivs = FALSE, optCtrl = list(method
+    = "nlminb", starttests = FALSE, kkt = FALSE))
 )
 }
 \arguments{

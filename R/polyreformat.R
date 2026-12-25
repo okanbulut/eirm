@@ -17,6 +17,13 @@
 #' @param val.name The variable that represents item responses if the data is already in long format;
 #' otherwise this is the
 #' of the variable that represents item responses once the data is transformed into long format.
+#'
+#' @details
+#' Response categories are ordered by their factor levels. Responses that are not factors are ordered
+#' numerically (numbers) or alphabetically (text), so text responses should be turned into factors with
+#' the levels in the intended order first. Categories that do not occur in the data are dropped. Missing
+#' responses are kept as rows with a missing \code{polyresponse} and thus do not affect the estimation.
+#'
 #' @return Reformatted data for explanatory item response modeling.
 #'
 #' @examples
@@ -28,55 +35,62 @@
 
 polyreformat <- function(data, id.var, long.format = FALSE, var.name = "item", val.name = "resp"){
 
+  data <- as.data.frame(data)
+
   # Transform the data into long format if long.format=TRUE
   if(long.format) {
-    data <- as.data.frame(data)
-    dataMat <- melt(data, id = id.var, variable.name = var.name, value.name = val.name)
+    resp_levels <- shared_levels(data[setdiff(names(data), id.var)])
+    dataMat <- melt(data, id.vars = id.var, variable.name = var.name, value.name = val.name)
+    # melt() turns factors into characters, which would sort the categories alphabetically
+    if(!is.null(resp_levels)) {
+      dataMat[[val.name]] <- factor(dataMat[[val.name]], levels = resp_levels)
+    }
+  } else {
+    dataMat <- data
   }
 
-  else {dataMat <- data}
+  dataMat <- dataMat[order(dataMat[[var.name]]), ]
 
-  dataMat <- dataMat[order(dataMat[,c(var.name)]),]
-  dataMat[,c(val.name)] <- as.factor(dataMat[,c(val.name)])
-
-  itemColumn <- var.name
-  respColumn <- val.name
-
-  cats <- length( unique(dataMat[,respColumn]))
-  PCMMat <- matrix(rep(0, cats*cats), ncol = cats)
-  diag(PCMMat) <- 1
-  PCMMat[lower.tri(PCMMat)] <- NA
-  PCMMat[upper.tri(PCMMat)] <- NA
-
-  for(i in 1:cats) {
-    PCMMat[i-1,i] = 0
+  # Keep only the observed response categories. Missing responses are not a category.
+  dataMat[[val.name]] <- droplevels(as.factor(dataMat[[val.name]]), exclude = NA)
+  categories <- levels(dataMat[[val.name]])
+  cats <- length(categories)
+  if(cats < 2) {
+    stop("'", val.name, "' must have at least two observed response categories.", call. = FALSE)
   }
 
-  PCMMat <- as.data.frame(PCMMat)
-  PCMMat <- PCMMat[,-1]
-  dataMat2 <- dataMat[c(respColumn)]
-  names(dataMat2) = val.name
-  names(PCMMat) <- paste(rep('cat', cats-1), levels(as.factor(dataMat2[,1]))[2:(cats)], sep='_')
-  rm(dataMat2)
-  PCMVars <- names(PCMMat)
+  # Adjacent-category coding: one row per response category, one column per threshold
+  PCMMat <- matrix(NA_real_, nrow = cats, ncol = cats - 1)
+  for(i in seq_len(cats - 1)) {
+    PCMMat[i, i] <- 0
+    PCMMat[i + 1, i] <- 1
+  }
+  PCMVars <- paste("cat", categories[-1], sep = "_")
+  colnames(PCMMat) <- PCMVars
 
-  TempMat <- with(dataMat,PCMMat[dataMat[,respColumn],])
-  TempMat2 <- cbind(dataMat,TempMat)
+  # Missing responses select a row of NAs, so they drop out of the estimation
+  TempMat <- cbind(dataMat, PCMMat[as.integer(dataMat[[val.name]]), , drop = FALSE])
+  longdata <- melt(TempMat, measure.vars = PCMVars, variable.name = "polycategory",
+                   value.name = "polyresponse")
+  longdata$polyitem <- interaction(longdata[[var.name]], longdata$polycategory)
 
-  longdata <- melt(TempMat2, measure.vars = PCMVars)
-
-  longdata$newitem <- interaction(longdata[,itemColumn], longdata[,"variable"])
-
-  colnames(longdata)[which(colnames(longdata) == 'variable')] <- 'polycategory'
-  colnames(longdata)[which(colnames(longdata) == 'value')] <- 'polyresponse'
-  colnames(longdata)[which(colnames(longdata) == 'newitem')] <- 'polyitem'
-
-  #class(longdata) <- "polyreformat"
   return(longdata)
 }
 
+# Find one ordering of the response categories that agrees with every item.
+# Returns NULL if the items are not all factors.
+shared_levels <- function(items) {
+  if(length(items) == 0 || !all(vapply(items, is.factor, logical(1)))) return(NULL)
 
+  item_levels <- unique(lapply(items, levels))
+  candidates <- list(item_levels[[which.max(lengths(item_levels))]],
+                     sort(unique(unlist(item_levels))))
+  for(candidate in candidates) {
+    agrees <- vapply(item_levels, function(lev) identical(lev, candidate[candidate %in% lev]),
+                     logical(1))
+    if(all(agrees)) return(candidate)
+  }
 
-
-
-
+  stop("The items must list their factor levels (response categories) in the same order.",
+       call. = FALSE)
+}
