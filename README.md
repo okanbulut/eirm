@@ -173,7 +173,9 @@ eirm_interpret(mod1, outcome = "an aggressive response")
 #>   items more difficult.
 ```
 
-The person-item map shows persons and items on the same scale:
+The person-item map shows persons and items on the same scale. The dots
+are the difficulties of the items, and the lines are their 95%
+confidence intervals:
 
 ``` r
 plot(mod1, difficulty = TRUE, item = "item", latdim = "Verbal Aggression")

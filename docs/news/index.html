@@ -65,7 +65,7 @@
 <h3 id="changes-that-affect-existing-code-1-0-0">Changes that affect existing code<a class="anchor" aria-label="anchor" href="#changes-that-affect-existing-code-1-0-0"></a></h3>
 <ul><li>With <code>difficulty = TRUE</code>, only item parameters change their sign, together with their z-values. Person parameters, such as the effect of gender, stay the same. Previously, all estimates changed their sign, but not their z-values.</li>
 <li>
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns a new person-item map made with ggplot2. It replaces the code that was adapted from the eRm package, and shows confidence intervals. Person covariates are no longer shown among the items. The map can be modified like any other ggplot, but no longer with functions from base graphics.</li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns a new person-item map made with ggplot2. It replaces the code that was adapted from the eRm package, and shows the mean and standard deviation of the abilities and the confidence intervals of the items. The steps of polytomous items appear in the same row, each with its own colour. Person covariates are no longer shown among the items. The map can be modified like any other ggplot, but no longer with functions from base graphics.</li>
 <li>
 <code><a href="https://okanbulut.github.io/eirm/">library(eirm)</a></code> attaches only lme4. If your code uses functions from blme, reshape2, or optimx, please load these packages yourself. The pipe <code>%&gt;%</code> is no longer exported; use the pipe of R (<code>|&gt;</code>) or load magrittr.</li>
 <li>

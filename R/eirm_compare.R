@@ -62,7 +62,7 @@ eirm_compare <- function(..., item = NULL) {
   out$p.value <- ifelse(df > 0, stats::pchisq(out$Chisq, df, lower.tail = FALSE), NA)
 
   if (!is.null(item)) {
-    easiness <- lapply(models, function(m) item_table(m, item)$easiness)
+    easiness <- lapply(models, function(m) item_table(m, item, split = TRUE)$easiness)
     reference <- easiness[[which.max(npar)]]
     out$R2.items <- vapply(easiness, function(e) {
       if (stats::sd(e) < 1e-8) 0 else stats::cor(e, reference)^2

@@ -119,7 +119,7 @@ By default, `eirm` returns **easiness** parameters: positive values make a respo
 eirm_interpret(mod1, outcome = "an aggressive response")
 ```
 
-The person-item map shows persons and items on the same scale:
+The person-item map shows persons and items on the same scale. The dots are the difficulties of the items, and the lines are their 95% confidence intervals:
 
 ```{r person-item-map}
 plot(mod1, difficulty = TRUE, item = "item", latdim = "Verbal Aggression")

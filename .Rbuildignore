@@ -6,7 +6,7 @@
 ^pkgdown$
 ^doc$
 ^Meta$
-png$
+^(?!man/figures/logo\.png$).*png$
 gif$
 aux$
 log$

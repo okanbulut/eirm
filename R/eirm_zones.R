@@ -82,11 +82,7 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
 
   base <- n + 0.8
   height <- max(n / 3.5, 2.2)
-  density <- stats::density(theta, from = range[1], to = range[2])
-  persons <- data.frame(x = density$x, y = base + height * density$y / max(density$y))
-  center <- mean(theta)
-  spread <- stats::sd(theta)
-  middle <- persons[abs(persons$x - center) <= spread, ]
+  ability <- ability_layers(theta, range, base, height, cex.gen = cex.gen)
 
   text <- 3.3 * cex.gen
   p <- ggplot(zones)
@@ -96,28 +92,10 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
                                 data = shade(zones, rep(range[1], n), rep(range[2], n), steps = 150))
   }
   p <- p +
-    ggplot2::geom_ribbon(aes(x = .data$x, ymin = base, ymax = .data$y), data = persons,
-                         fill = eirm_colours[["light"]]) +
-    ggplot2::geom_ribbon(aes(x = .data$x, ymin = base, ymax = .data$y), data = middle, fill = "#7F9FD9") +
-    ggplot2::geom_line(aes(x = .data$x, y = .data$y), data = persons, colour = eirm_colours[["blue"]]) +
-    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), size = text, fontface = "bold",
-                       colour = "white", lineheight = 0.9,
-                       data = data.frame(x = center + c(-0.5, 0.5) * spread, y = base + 0.2 * height,
-                                         label = paste0(c("-1 SD", "+1 SD"), "\n(", two_digits(spread), ")"))) +
+    ability$distribution +
     ggplot2::geom_rect(aes(xmin = .data$left, xmax = .data$right, ymin = .data$y - 0.3, ymax = .data$y + 0.3,
                            fill = .data$probability), data = shades) +
-    # The mean is prominent in the distribution and faint behind the items
-    ggplot2::geom_segment(aes(x = .data$x, xend = .data$x, y = .data$y, yend = .data$yend, alpha = .data$alpha,
-                              linewidth = .data$linewidth),
-                          data = data.frame(x = center, y = c(0.4, base), yend = c(base, base + 1.05 * height),
-                                            alpha = c(0.35, 1), linewidth = c(0.5, 1) * cex.gen),
-                          colour = eirm_colours[["navy"]], linetype = "dashed") +
-    ggplot2::scale_alpha_identity() +
-    ggplot2::scale_linewidth_identity() +
-    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), size = 1.15 * text, fontface = "bold",
-                       colour = eirm_colours[["navy"]], vjust = 0,
-                       data = data.frame(x = center, y = base + 1.08 * height,
-                                         label = paste("Mean =", two_digits(center)))) +
+    ability$mean +
     ggplot2::geom_segment(aes(x = .data$difficulty, xend = .data$difficulty,
                               y = .data$y - 0.4, yend = .data$y + 0.4),
                           colour = eirm_colours[["navy"]], linewidth = 1.1 * cex.gen) +
@@ -126,17 +104,10 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
                                  name = "Probability of a response") +
     ggplot2::scale_y_continuous(breaks = zones$y, labels = as.character(zones$item),
                                 expand = ggplot2::expansion(add = c(0.6, max(0.12 * height, 0.4)))) +
-    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), hjust = 0, vjust = 1, size = text,
-                       fontface = "bold", colour = "#3C4657",
-                       data = data.frame(x = range[1], y = base + height,
-                                         label = paste0("Ability Distribution\n(", length(theta), " persons)"))) +
     ggplot2::labs(title = main, x = latdim, y = "Items",
                   subtitle = paste0("Bar = Zone where the probability of a response rises from ", percent(prob[1]), " to ",
                                     percent(prob[2]), ". Mark = Difficulty.\nDisc. = Item discrimination. The higher it is, the shorter the bar.")) +
-    theme_eirm(12 * cex.gen) +
-    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
-                   # Centered on the items, not on the whole plot
-                   axis.title.y = ggplot2::element_text(face = "bold", hjust = (n / 2 + 0.5) / (base + height)))
+    theme_map(n, base + height, cex.gen)
 
   p <- p + ggplot2::scale_x_continuous(limits = range, expand = ggplot2::expansion(mult = 0.01))
   if (!labels) return(p)
@@ -184,6 +155,3 @@ zone_table <- function(items, theta, prob) {
 }
 
 percent <- function(x) paste0(round(100 * x), "%")
-
-# Two decimals, without a minus sign in front of zero
-two_digits <- function(x) formatC(round(x, 2) + 0, format = "f", digits = 2)
