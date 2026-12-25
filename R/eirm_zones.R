@@ -138,21 +138,22 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
                    # Centered on the items, not on the whole plot
                    axis.title.y = ggplot2::element_text(face = "bold", hjust = (n / 2 + 0.5) / (base + height)))
 
-  breaks <- pretty(range, 5)
-  breaks <- breaks[breaks >= range[1] & breaks <= range[2]]
-  columns <- range[2] + c(0.12, 0.26) * diff(range)
-  if (labels) {
-    values <- data.frame(x = rep(columns, each = n), y = zones$y,
-                         label = c(formatC(zones$discrimination, format = "f", digits = 2), percent(zones$persons)))
-    heads <- data.frame(x = columns, y = base + 0.1, label = c("Disc.", "Persons\nin Zone"))
-    p <- p +
-      ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), data = values, hjust = 1,
-                         size = text, colour = "#3C4657") +
-      ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), data = heads, hjust = 1, vjust = 0,
-                         size = text, lineheight = 0.9, colour = "#3C4657")
+  p <- p + ggplot2::scale_x_continuous(limits = range, expand = ggplot2::expansion(mult = 0.01))
+  if (!labels) return(p)
+
+  # The columns stand outside the panel, so that the axis title and the legend are centered on the scale
+  column <- function(label, head, position) {
+    top <- base + height
+    grob <- grid::textGrob(
+      c(label, head), x = grid::unit(1, "npc") + grid::unit(position * cex.gen, "cm"),
+      y = grid::unit(c(zones$y, base + 0.1) / top, "npc"), hjust = 1, vjust = c(rep(0.5, n), 0),
+      gp = grid::gpar(col = "#3C4657", fontsize = text * ggplot2::.pt, lineheight = 0.9))
+    ggplot2::annotation_custom(grob, ymin = 0, ymax = top)
   }
-  p + ggplot2::scale_x_continuous(breaks = breaks, limits = c(range[1], if (labels) columns[2] else range[2]),
-                                  expand = ggplot2::expansion(mult = 0.01))
+  p + column(formatC(zones$discrimination, format = "f", digits = 2), "Disc.", 1.3) +
+    column(percent(zones$persons), "Persons\nin Zone", 3) +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::theme(plot.margin = ggplot2::margin(0.2, 3.2 * cex.gen, 0.2, 0.2, "cm"))
 }
 
 # Bars that are shaded by the probability. Each step is painted over the previous one up to the end of
