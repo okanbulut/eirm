@@ -73,3 +73,41 @@ test_that("marginal effects handle transformed predictors and interactions", {
   grid <- data.frame(Anger = out$x, Gender = out$group, btype = "curse")
   expect_equal(out$predicted, unname(predict(mod$model, grid, re.form = NA, type = "response")))
 })
+
+test_that("transition zones end where the model reaches the probabilities", {
+  mod <- eirm("r2 ~ -1 + item + Gender + (1|id)", data = VerbAgg, discrimination = "item")
+  p <- eirm_zones(mod)
+  expect_no_error(built(p))
+  zones <- p$data
+  items <- eirm_items(mod)
+  row <- match(zones$item, items$item)
+  expect_equal(plogis(items$easiness[row] + items$discrimination[row] * zones$lower), rep(0.25, 24))
+  expect_equal(plogis(items$easiness[row] + items$discrimination[row] * zones$upper), rep(0.75, 24))
+  expect_equal(order(zones$width), order(-zones$discrimination))
+  expect_false(is.unsorted(zones$difficulty))
+
+  # Persons inside a zone have predicted probabilities between its ends, including their covariates
+  probability <- predict(mod)
+  inside <- tapply(probability >= 0.25 & probability <= 0.75, VerbAgg$item, mean)
+  expect_equal(zones$persons, as.vector(inside[as.character(zones$item)]))
+})
+
+test_that("transition zones work for other models and options", {
+  mod <- eirm("r2 ~ -1 + btype + (1|id)", data = small_verbagg)
+  p <- eirm_zones(mod, prob = c(0.8, 0.2), sorted = FALSE, labels = FALSE)
+  expect_no_error(built(p))
+  expect_equal(p$data$width, rep(2 * qlogis(0.8), 3))
+  expect_equal(nrow(eirm_zones(mod, item = "item")$data), 24)
+  expect_error(eirm_zones(mod, prob = 0.5), "two different")
+
+  # The whole scale adds a layer, but the zones stay the same
+  full <- eirm_zones(mod, full = TRUE)
+  expect_no_error(built(full))
+  expect_equal(full$data, eirm_zones(mod)$data)
+
+  items <- data.frame(item = c("a", "b"), difficulty = 0, difficulty.se = 0.1, discrimination = c(1, -1), discrimination.se = 0.1)
+  zones <- zone_table(items, 0, c(0.25, 0.75))
+  expect_true(all(zones$lower < zones$upper))
+  items$discrimination <- c(1, 0)
+  expect_error(zone_table(items, 0, c(0.25, 0.75)), "b")
+})

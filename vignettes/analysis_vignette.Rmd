@@ -70,6 +70,16 @@ eirm_compare(rasch, two)
 
 The latent trait has a standard deviation of 1 in this model, and the effect of gender is on the same scale. Discriminations can also be explained by item covariates, for example, with `discrimination = ~ btype`.
 
+A person-item map cannot show such a model completely, because the distance between a person and an item no longer determines the probability of a response. The transition zone plot shows difficulty, discrimination, and persons on one scale. Each bar covers the part of the latent trait where the probability rises from 25% to 75%. Items with a high discrimination have short bars, and they are most informative for the persons inside:
+
+```{r, fig.height = 7.5}
+eirm_zones(two, item = "item")
+```
+
+The limits of the zone are a convention. They can be changed, for example, with `prob = c(0.1, 0.9)`, and `full = TRUE` shades each item over the whole scale.
+
+The item characteristic curves show the same model in more detail:
+
 ```{r, fig.height = 7}
 eirm_icc(two, item = "item")
 ```

@@ -16,6 +16,7 @@ This version is a major update. It adds two-parameter models, a set of functions
 
 - `eirm_interpret()` turns estimates into odds ratios with confidence intervals, shows how many percent the odds increase or decrease, highlights significant effects, and explains each parameter in a sentence. Its `plot()` method shows the odds ratios.
 - `eirm()` estimates two-parameter (2PL) models with the new argument `discrimination`, either with one discrimination for each item or explained by item covariates.
+- `eirm_zones()` draws a new figure for two-parameter models, the transition zone plot, which shows difficulty, discrimination, and persons on one scale.
 - The new `engine = "mml"` estimates models with one random effect for persons with marginal maximum likelihood and adaptive quadrature. It is more accurate than the Laplace approximation of lme4 and usually faster.
 - `eirm(quick = TRUE)` gives fast, approximate results for exploring large data.
 - `eirm_compare()` (and `anova()`) compares models and shows how much of the differences between items the covariates explain.

@@ -69,12 +69,16 @@ ui <- page_navbar(
   nav_panel("Plots", layout_sidebar(
     sidebar = sidebar(
       width = 330, open = "always",
-      selectInput("plot", "Plot", c("Person-item map" = "map", "Predicted probabilities" = "marginal", "Odds ratios" = "odds",
+      selectInput("plot", "Plot", c("Person-item map" = "map", "Transition zones" = "zones", "Predicted probabilities" = "marginal", "Odds ratios" = "odds",
                                     "Item characteristic curves" = "icc", "Item information" = "information",
                                     "Test information" = "test")),
       conditionalPanel("input.plot == 'map'",
         radioButtons("map_metric", "Show items by", c("Difficulty", "Easiness")),
         radioButtons("map_what", "Show", c("Model parameters" = "parameters", "Items" = "items"))),
+      conditionalPanel("input.plot == 'zones'",
+        p(class = "hint", "Shows difficulty, discrimination, and persons on one scale. The shorter the bar, the better the item separates the persons inside it. Most useful for two-parameter models."),
+        sliderInput("zone", "The zone covers probabilities between", min = 5, max = 95, value = c(25, 75), step = 5, post = "%"),
+        checkboxInput("zone_full", "Shade the whole scale, from 0% to 100%")),
       conditionalPanel("input.plot == 'marginal'",
         selectizeInput("focus", "Predictors (up to three)", NULL, multiple = TRUE, options = list(maxItems = 3))),
       downloadButton("save_plot", "Download plot")),
@@ -363,6 +367,10 @@ server <- function(input, output, session) {
       marginal = {
         validate(need(input$focus, "Choose at least one predictor."))
         marginalplot(m, input$focus)
+      },
+      zones = {
+        validate(need(input$zone[1] < input$zone[2], "The two ends of the zone must differ."))
+        eirm_zones(m, item = item_variable(), prob = input$zone / 100, full = input$zone_full)
       },
       odds = plot(effects()),
       test = {

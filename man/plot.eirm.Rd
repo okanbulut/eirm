@@ -11,7 +11,7 @@
   theta = NULL,
   main = "Person-Item Map",
   latdim = "Latent Dimension",
-  pplabel = "Persons",
+  pplabel = "Ability distribution",
   cex.gen = 1,
   person = NULL,
   item = NULL,
@@ -68,4 +68,7 @@ mod0 <- eirm(formula = "r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)
 plot(mod0)
 plot(mod0, difficulty = TRUE) # Plot difficulty instead of easiness
 plot(mod0, difficulty = TRUE, item = "item") # Plot the items instead of the parameters
+}
+\seealso{
+\code{\link{eirm_zones}} for a plot that also shows the discrimination of items in two-parameter models.
 }

@@ -10,6 +10,7 @@ eirm_palette <- function(n) {
 theme_eirm <- function(base_size = 12) {
   ggplot2::theme_minimal(base_size = base_size) +
     ggplot2::theme(
+      plot.background = ggplot2::element_rect(fill = "white", colour = NA),
       panel.grid.minor = ggplot2::element_blank(),
       panel.grid.major = ggplot2::element_line(colour = "#E6EAF0", linewidth = 0.4),
       strip.text = ggplot2::element_text(face = "bold", hjust = 0),

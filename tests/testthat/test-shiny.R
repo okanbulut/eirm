@@ -57,7 +57,8 @@ test_that("files are read and their problems explained", {
 choose <- function(session, ...) {
   defaults <- list(source = "verbagg", shape = "long", response = "r2", person = "id", item = "item", item_part = "each",
                    discrimination = FALSE, random_items = FALSE, quick = FALSE, write = FALSE, custom = "",
-                   metric = "Easiness", outcome = "yes", plot = "map", map_metric = "Difficulty", map_what = "parameters")
+                   metric = "Easiness", outcome = "yes", plot = "map", map_metric = "Difficulty", map_what = "parameters",
+                   zone = c(25, 75), zone_full = FALSE)
   do.call(session$setInputs, utils::modifyList(defaults, list(...)))
 }
 
@@ -72,7 +73,7 @@ test_that("the app goes from data to results, plots, and a report", {
 
     session$setInputs(metric = "Difficulty")
     expect_match(output$parameters$html, "Difficulty")
-    for (type in c("map", "odds", "icc", "information", "test", "marginal")) {
+    for (type in c("map", "zones", "odds", "icc", "information", "test", "marginal")) {
       session$setInputs(plot = type, focus = "btype", map_what = "items")
       expect_true(nzchar(output$figure$src))
     }

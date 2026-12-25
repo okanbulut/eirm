@@ -15,10 +15,9 @@ input[type="checkbox"], input[type="radio"] { border: 1.5px solid var(--none) !i
 .navbar .nav-link:hover { color: #fff !important; }
 .navbar .nav-link.active { color: #fff !important; background: rgb(255 255 255 / .16); }
 .navbar .nav-underline .nav-link { border-bottom: 0; }
-.navbar bslib-input-dark-mode { --text-1: #fff; --text-2: #d4dff3; }
+:root:not([data-bs-theme="dark"]) .navbar bslib-input-dark-mode { filter: invert(1); }
 .navbar .navbar-toggle, .navbar .navbar-toggler { border-color: rgb(255 255 255 / .4); }
-.navbar .icon-bar { background: #fff !important; }
-.navbar .navbar-toggler-icon { filter: invert(1) brightness(2); }
+.navbar .navbar-toggle .icon-bar:last-child, .navbar .navbar-toggler-icon { filter: invert(1) brightness(2); }
 .tab-content > .tab-pane { padding-top: .5rem; }
 
 /* The model, always in view: blue is about items, teal about persons */

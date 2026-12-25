@@ -27,6 +27,7 @@
 #' @param  ... Not used.
 #'
 #' @return A ggplot2 object, which can be modified further.
+#' @seealso \code{\link{eirm_zones}} for a plot that also shows the discrimination of items in two-parameter models.
 #'
 #' @examples
 #' data("VerbAgg")
@@ -38,7 +39,7 @@
 #' @export
 
 plot.eirm <- function(x, difficulty = FALSE, sorted = TRUE, theta = NULL, main = "Person-Item Map",
-                      latdim = "Latent Dimension", pplabel = "Persons",
+                      latdim = "Latent Dimension", pplabel = "Ability distribution",
                       cex.gen = 1, person = NULL, item = NULL, conf.int = 0.95, bins = 30, ...) {
   check_eirm(x)
 
@@ -79,9 +80,11 @@ plot.eirm <- function(x, difficulty = FALSE, sorted = TRUE, theta = NULL, main =
   p +
     ggplot2::geom_point(aes(x = .data$location, y = .data$y), data = items,
                         colour = eirm_colours[["navy"]], size = 2.4 * cex.gen) +
-    ggplot2::scale_y_continuous(breaks = c(rev(items$y), base + height / 2),
-                                labels = c(rev(items$label), pplabel),
+    ggplot2::scale_y_continuous(breaks = rev(items$y), labels = rev(items$label),
                                 expand = ggplot2::expansion(add = c(0.5, 0.2))) +
+    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), hjust = 0, vjust = 1, size = 3.3 * cex.gen,
+                       fontface = "bold", colour = "#3C4657",
+                       data = data.frame(x = min(theta, items$low, na.rm = TRUE), y = base + height, label = pplabel)) +
     ggplot2::labs(title = main, x = latdim, y = NULL,
                   subtitle = paste0("Items show ", if (difficulty) "difficulty" else "easiness",
                                     "; the dashed line is the person mean")) +

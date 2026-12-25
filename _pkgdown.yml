@@ -33,6 +33,7 @@ reference:
   contents:
   - eirm_interpret
   - plot.eirm
+  - eirm_zones
   - marginalplot
   - eirm_icc
 - title: Further analyses
