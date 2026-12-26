@@ -4,6 +4,9 @@
 #   x_j'beta + a_j * (z_p + w_p'gamma),   z_p ~ N(0, 1),   a_j = d_j'alpha
 # Without a discrimination model, a is a single value: the standard deviation of the person intercept,
 # and person covariates are part of x. Parameters are ordered as c(beta and gamma, alpha).
+#
+# For responses from polyreformat() with adjacent-category coding, these are the log-odds of category k instead of
+# k - 1. The categories of a response are then estimated jointly, as in the (generalized) partial credit model.
 
 mml <- function(formula, data, discrimination = NULL, weights = NULL, na.action = "na.omit", nodes = 15) {
 
@@ -12,12 +15,28 @@ mml <- function(formula, data, discrimination = NULL, weights = NULL, na.action 
   }
   D <- discrimination_design(discrimination, data)
 
+  steps <- partial_credit(formula, data)
+  original <- data
+  # The likelihood of a response involves all steps of the item, also those that were coded as missing
+  if (!is.null(steps)) data$polyresponse[steps$used & is.na(data$polyresponse)] <- 0
+
   parse <- quote(lme4::glFormula(formula, data = data, family = binomial("logit"), na.action = na.action))
   if (!is.null(weights)) parse$weights <- quote(weights)
   parsed <- eval(parse)
   if (length(parsed$reTrms$cnms) != 1 || !identical(parsed$reTrms$cnms[[1]], "(Intercept)")) {
     stop("engine = \"mml\" needs exactly one random intercept, for persons, such as (1|id). ",
          "Use engine = \"lme4\" for other random effects.", call. = FALSE)
+  }
+
+  if (!is.null(steps)) {
+    # Missing predictors can remove some of the steps of a response, and then the response cannot be used
+    rows <- match(rownames(parsed$fr), rownames(data))
+    complete <- tabulate(steps$unit[rows], max(steps$unit)) == steps$n
+    if (!all(complete[steps$unit[rows]])) {
+      data$polyresponse[!complete[steps$unit]] <- NA
+      parsed <- eval(parse)
+      rows <- match(rownames(parsed$fr), rownames(data))
+    }
   }
 
   frame <- parsed$fr
@@ -42,8 +61,24 @@ mml <- function(formula, data, discrimination = NULL, weights = NULL, na.action 
     }
   }
 
+  # Rows with a response, and the arrangement of the rows for the likelihood
+  observed <- rep(TRUE, length(y))
+  sorted <- seq_along(y)
+  partial <- NULL
+  if (!is.null(steps)) {
+    observed <- !is.na(original$polyresponse[rows])
+    sorted <- order(steps$step[rows], steps$unit[rows])
+    units <- length(sorted) / steps$n
+    partial <- list(n = steps$n, category = steps$category[steps$unit[rows][sorted[seq_len(units)]]])
+  }
+  objective_at <- function(center, spread) {
+    mml_objective(X[sorted, , drop = FALSE], y[sorted], D[sorted, , drop = FALSE], as.integer(person)[sorted],
+                  w[sorted], offset[sorted], latent, quadrature, center, spread, partial)
+  }
+
   # Starting values: a regression that ignores persons, and equal discriminations
-  start <- suppressWarnings(stats::glm.fit(X, y, w, offset = offset, family = binomial()))$coefficients
+  start <- suppressWarnings(stats::glm.fit(X[observed, , drop = FALSE], y[observed], w[observed],
+                                           offset = offset[observed], family = binomial()))$coefficients
   start[is.na(start)] <- 0
   alpha <- qr.coef(qr(D), rep(1, nrow(D)))
   if (anyNA(alpha)) {
@@ -58,7 +93,7 @@ mml <- function(formula, data, discrimination = NULL, weights = NULL, na.action 
   par <- c(start, alpha)
   previous <- -Inf
   for (round in 1:10) {
-    objective <- mml_objective(X, y, D, as.integer(person), w, offset, latent, quadrature, center, spread)
+    objective <- objective_at(center, spread)
     opt <- stats::nlminb(par, objective$fn, objective$gr,
                          control = list(iter.max = 1000, eval.max = 2000, rel.tol = if (round == 1) 1e-6 else 1e-9))
     par <- opt$par
@@ -77,7 +112,7 @@ mml <- function(formula, data, discrimination = NULL, weights = NULL, na.action 
   if (mean(D %*% par[is_alpha]) < 0) {
     flipped <- is_alpha | c(latent, rep(FALSE, ncol(D)))
     par[flipped] <- -par[flipped]
-    objective <- mml_objective(X, y, D, as.integer(person), w, offset, latent, quadrature, -center, spread)
+    objective <- objective_at(-center, spread)
   }
   names(par) <- c(colnames(X), colnames(D))
 
@@ -99,14 +134,20 @@ mml <- function(formula, data, discrimination = NULL, weights = NULL, na.action 
   attr(persons, "postVar") <- array((scores$sd * scale)^2, c(1, 1, nrow(persons)))
 
   fixed <- fixed_terms(formula, data)
+  if (!is.null(partial)) {
+    # Everything that is needed to calculate the probabilities of the categories
+    partial <- c(partial, list(X = X[sorted, , drop = FALSE], D = D[sorted, , drop = FALSE], offset = offset[sorted],
+                               person = person[sorted[seq_len(units)]], rows = rows[sorted]))
+  }
   alpha_table <- wald_table(par[is_alpha], vcov[is_alpha, is_alpha, drop = FALSE])
   names(alpha_table)[1] <- "Discrimination"
 
   structure(list(beta = par[!is_alpha], alpha = par[is_alpha], vcov.full = vcov,
                  logLik = -objective$fn(par), latent = latent, two.parameter = !is.null(discrimination),
                  discrimination = alpha_table[, 1:2],
-                 X = X, D = D, y = y, weights = w, offset = offset, frame = frame,
-                 person = person, person.name = names(parsed$reTrms$flist)[1],
+                 X = X[observed, , drop = FALSE], D = D[observed, , drop = FALSE], y = y[observed],
+                 weights = w[observed], offset = offset[observed], frame = frame[observed, , drop = FALSE],
+                 partial = partial, person = person[observed], person.name = names(parsed$reTrms$flist)[1],
                  persons = persons, scale = scale, nodes = nodes, convergence = opt$convergence,
                  terms = fixed$terms, xlevels = fixed$xlevels, contrasts = attr(X, "contrasts"),
                  D.terms = if (!is.null(discrimination)) D_info$model.terms,
@@ -117,7 +158,10 @@ mml <- function(formula, data, discrimination = NULL, weights = NULL, na.action 
 
 # Negative log-likelihood, its gradient, and the posterior distribution of the latent trait. Each person has
 # their own quadrature nodes: center + spread * nodes.
-mml_objective <- function(X, y, D, person, w, offset, latent, quadrature, center, spread) {
+#
+# `partial` describes responses with several categories: the number of steps and the observed category (0, 1, ...).
+# The rows are then sorted by step and response, so that each step is a block with one row for each response.
+mml_objective <- function(X, y, D, person, w, offset, latent, quadrature, center, spread, partial = NULL) {
   n_persons <- length(center)
   nodes <- matrix(quadrature$nodes, n_persons, length(quadrature$nodes), byrow = TRUE)
   z <- center + spread * nodes
@@ -126,6 +170,15 @@ mml_objective <- function(X, y, D, person, w, offset, latent, quadrature, center
   z_rows <- z[person, , drop = FALSE]
   sign <- 2 * y - 1
   weighted <- any(w != 1)
+  if (!is.null(partial)) {
+    responses <- seq_along(partial$category)
+    response_person <- person[responses]
+    response_w <- w[responses]
+    passed <- as.numeric(rep(partial$category, partial$n) >= rep(seq_len(partial$n), each = length(responses)))
+  } else {
+    response_person <- person
+    response_w <- w
+  }
   n_beta <- ncol(X)
   X_item <- X[, !latent, drop = FALSE]
   X_person <- X[, latent, drop = FALSE]
@@ -138,12 +191,20 @@ mml_objective <- function(X, y, D, person, w, offset, latent, quadrature, center
     a <- drop(D %*% par[-seq_len(n_beta)])
     trait <- drop(X_person %*% beta[latent])
     eta <- a * z_rows + (drop(X_item %*% beta[!latent]) + offset + a * trait)
-    loglik <- stats::plogis(sign * eta, log.p = TRUE)
-    joint <- rowsum(if (weighted) w * loglik else loglik, person, reorder = TRUE) + log_weights
+    if (is.null(partial)) {
+      loglik <- stats::plogis(sign * eta, log.p = TRUE)
+      # Observed minus expected response
+      residual <- -sign * expm1(loglik)
+    } else {
+      categories <- category_probabilities(eta, partial$n)
+      loglik <- categories$log.probability(partial$category)
+      residual <- passed - categories$reached
+    }
+    joint <- rowsum(if (weighted) response_w * loglik else loglik, response_person, reorder = TRUE) + log_weights
     peak <- joint[cbind(seq_len(n_persons), max.col(joint, "first"))]
     posterior <- exp(joint - peak)
     total <- rowSums(posterior)
-    last <<- list(par = par, a = a, trait = trait, loglik = loglik, posterior = posterior / total,
+    last <<- list(par = par, a = a, trait = trait, residual = residual, posterior = posterior / total,
                   value = -sum(peak + log(total)))
     last
   }
@@ -152,8 +213,8 @@ mml_objective <- function(X, y, D, person, w, offset, latent, quadrature, center
     fn = function(par) evaluate(unname(par))$value,
     gr = function(par) {
       e <- evaluate(unname(par))
-      # Observed minus expected response, weighted by the posterior of the person
-      residual <- -(w * sign) * expm1(e$loglik) * e$posterior[person, , drop = FALSE]
+      # Weighted by the posterior of the person
+      residual <- w * e$residual * e$posterior[person, , drop = FALSE]
       r0 <- rowSums(residual)
       r1 <- rowSums(residual * z_rows)
       beta <- numeric(n_beta)
@@ -167,6 +228,83 @@ mml_objective <- function(X, y, D, person, w, offset, latent, quadrature, center
       list(mean = mean, sd = sqrt(pmax(rowSums(posterior * (z - mean)^2), 0)))
     }
   )
+}
+
+# Probabilities of response categories 0, ..., n from the log-odds of neighbouring categories. The rows of `eta` are
+# sorted by step, with one row for each response. `reached` has the same shape as `eta` and contains the
+# probability that the response is in the category above a step, or in a higher one.
+category_probabilities <- function(eta, n) {
+  eta <- as.matrix(eta)
+  size <- nrow(eta) / n
+  block <- function(k) seq_len(size) + (k - 1) * size
+  cumulative <- eta
+  for (k in seq_len(n)[-1]) cumulative[block(k), ] <- cumulative[block(k - 1), , drop = FALSE] + eta[block(k), , drop = FALSE]
+  peak <- matrix(0, size, ncol(eta))
+  for (k in seq_len(n)) peak <- pmax(peak, cumulative[block(k), , drop = FALSE])
+  total <- exp(-peak)
+  for (k in seq_len(n)) total <- total + exp(cumulative[block(k), , drop = FALSE] - peak)
+  log_total <- peak + log(total)
+
+  reached <- eta
+  above <- 0
+  for (k in rev(seq_len(n))) {
+    above <- above + exp(cumulative[block(k), , drop = FALSE] - log_total)
+    reached[block(k), ] <- above
+  }
+  list(reached = reached,
+       log.probability = function(category) {
+         out <- -log_total
+         for (k in seq_len(n)) {
+           here <- which(category == k)
+           out[here, ] <- out[here, , drop = FALSE] + cumulative[here + (k - 1) * size, , drop = FALSE]
+         }
+         out
+       })
+}
+
+# The steps of polytomous responses if the data come from polyreformat() with adjacent-category coding, or NULL.
+partial_credit <- function(formula, data) {
+  if (length(formula) != 3 || !identical(formula[[2]], quote(polyresponse)) ||
+      !all(c("polyresponse", "polycategory", "polyid") %in% names(data))) return(NULL)
+  category <- droplevels(as.factor(data$polycategory))
+  n <- nlevels(category)
+  if (n < 2 || anyNA(category) || anyNA(data$polyid)) return(NULL)
+  step <- as.integer(category)
+  unit <- match(data$polyid, unique(data$polyid))
+  if (anyDuplicated(cbind(unit, step))) return(NULL)
+
+  # In category k, step k was passed and step k + 1 was not. All other steps are missing.
+  y <- binary_response(data$polyresponse[!is.na(data$polyresponse)])
+  seen_unit <- unit[!is.na(data$polyresponse)]
+  seen_step <- step[!is.na(data$polyresponse)]
+  observed <- category_counts <- rep(0, max(unit))
+  observed[unique(seen_unit)] <- 1
+  category_counts[seen_unit[y == 1]] <- seen_step[y == 1]
+  expected <- (step == category_counts[unit] | step == category_counts[unit] + 1) & observed[unit] == 1
+  passed <- rep(NA_real_, length(step))
+  passed[!is.na(data$polyresponse)] <- y
+  if (!identical(expected, !is.na(passed)) || any(passed[expected] != (step == category_counts[unit])[expected])) {
+    return(NULL)
+  }
+  if (any(tabulate(unit) != n)) {
+    warning("The partial credit model is only approximated, because some rows from polyreformat() are missing. ",
+            "Please keep the rows with a missing 'polyresponse'.", call. = FALSE)
+    return(NULL)
+  }
+  list(n = n, unit = unit, step = step, category = category_counts, used = observed[unit] == 1)
+}
+
+# Expected value, variance, and probabilities of the categories at the estimated abilities (or at `trait`)
+category_moments <- function(mod, trait = mod$persons[["(Intercept)"]] / mod$scale) {
+  p <- mod$partial
+  a <- drop(p$D %*% mod$alpha)
+  latent <- mod$latent
+  eta <- drop(p$X[, !latent, drop = FALSE] %*% mod$beta[!latent]) + p$offset +
+    a * (rep(trait[as.integer(p$person)], p$n) + drop(p$X[, latent, drop = FALSE] %*% mod$beta[latent]))
+  reached <- matrix(category_probabilities(eta, p$n)$reached, ncol = p$n)
+  probability <- cbind(1, reached) - cbind(reached, 0)
+  expected <- rowSums(reached)
+  list(expected = expected, variance = drop(probability %*% (0:p$n)^2) - expected^2, probability = probability)
 }
 
 # Gauss-Hermite quadrature for a standard normal density (Golub & Welsch, 1969)
@@ -242,7 +380,7 @@ print.eirm_mml <- function(x, ...) {
   cat(if (x$two.parameter) "Two-parameter" else "One-parameter",
       "model fitted by marginal maximum likelihood\n")
   cat("Log-likelihood:", format(x$logLik), " Persons:", nlevels(x$person),
-      " Observations:", length(x$y), "\n\nCoefficients:\n")
+      " Observations:", nobs(x), "\n\nCoefficients:\n")
   print(x$beta)
   cat(if (x$two.parameter) "\nDiscriminations:\n" else "\nStandard deviation of persons:\n")
   print(x$alpha)
@@ -259,11 +397,13 @@ ranef.eirm_mml <- function(object, ...) {
 
 #' @export
 logLik.eirm_mml <- function(object, ...) {
-  structure(object$logLik, df = nrow(object$vcov.full), nobs = length(object$y), class = "logLik")
+  structure(object$logLik, df = nrow(object$vcov.full), nobs = nobs(object), class = "logLik")
 }
 
 #' @export
-nobs.eirm_mml <- function(object, ...) length(object$y)
+nobs.eirm_mml <- function(object, ...) {
+  if (is.null(object$partial)) length(object$y) else length(object$partial$category)
+}
 
 #' @export
 vcov.eirm_mml <- function(object, ...) {

@@ -103,12 +103,12 @@ model_code <- function(data, spec) {
   }
 
   fit <- c(formula, "data = data",
-           if (spec$discrimination) paste("discrimination =", as_text(item)),
+           if (spec$discrimination) paste("discrimination =", as_text(spec$item)),
            if (random == 1 && !spec$discrimination && !spec$quick) "engine = \"mml\"",
            if (random > 1) paste("person =", as_text(spec$person)),
            if (spec$quick && !spec$discrimination) "quick = TRUE")
   list(prepare = prepare, fit = paste0("model <- eirm(", paste(fit, collapse = ",\n              "), ")"),
-       formula = formula, item = item, polytomous = polytomous)
+       formula = formula, item = item, whole_item = spec$item, polytomous = polytomous)
 }
 
 run_model <- function(data, code) {

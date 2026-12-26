@@ -32,7 +32,7 @@ each person (i.e., nested data). The data should involve a variable that represe
 item responses, a variable that represents persons, and additional predictors to be
 used for 'explaining' item responses.}
 
-\item{engine}{Estimation engine: "lme4" (default) for \code{\link[lme4]{glmer}}, "blme" for maximum
+\item{engine}{Estimation engine: "lme4" (default for most models) for \code{\link[lme4]{glmer}}, "blme" for maximum
 a posteriori estimation (requires the \pkg{blme} package), or "mml" for the marginal maximum
 likelihood engine of this package. See Details.}
 
@@ -90,6 +90,11 @@ The "lme4" engine handles any random-effects structure, such as random item effe
 The "mml" engine integrates over a normally distributed latent trait with adaptive Gauss-Hermite quadrature. It
 needs exactly one random intercept, for persons, is usually faster, and is the only engine that estimates
 discriminations.
+
+For polytomous responses from \code{\link{polyreformat}} with adjacent-category coding, the "mml" engine estimates
+the partial credit model with its exact likelihood, or the generalized partial credit model if
+\code{discrimination} is given. It is the default for such data if the model has only a random intercept for
+persons. The other engines, and \code{quick = TRUE}, approximate the partial credit model.
 
 With \code{discrimination}, the log-odds of a correct response are
 \eqn{x_{pi}'\beta + a_i (\theta_p + z_p'\gamma)}{x'beta + a (theta + z'gamma)}, where the latent trait

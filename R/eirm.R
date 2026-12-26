@@ -14,7 +14,7 @@
 #' each person (i.e., nested data). The data should involve a variable that represents
 #' item responses, a variable that represents persons, and additional predictors to be
 #' used for 'explaining' item responses.
-#' @param engine Estimation engine: "lme4" (default) for \code{\link[lme4]{glmer}}, "blme" for maximum
+#' @param engine Estimation engine: "lme4" (default for most models) for \code{\link[lme4]{glmer}}, "blme" for maximum
 #' a posteriori estimation (requires the \pkg{blme} package), or "mml" for the marginal maximum
 #' likelihood engine of this package. See Details.
 #' @param na.action How missing data should be handled (default: "na.omit").
@@ -43,6 +43,11 @@
 #' The "mml" engine integrates over a normally distributed latent trait with adaptive Gauss-Hermite quadrature. It
 #' needs exactly one random intercept, for persons, is usually faster, and is the only engine that estimates
 #' discriminations.
+#'
+#' For polytomous responses from \code{\link{polyreformat}} with adjacent-category coding, the "mml" engine estimates
+#' the partial credit model with its exact likelihood, or the generalized partial credit model if
+#' \code{discrimination} is given. It is the default for such data if the model has only a random intercept for
+#' persons. The other engines, and \code{quick = TRUE}, approximate the partial credit model.
 #'
 #' With \code{discrimination}, the log-odds of a correct response are
 #' \eqn{x_{pi}'\beta + a_i (\theta_p + z_p'\gamma)}{x'beta + a (theta + z'gamma)}, where the latent trait
@@ -82,6 +87,7 @@ eirm <- function(formula, data, engine = "lme4", na.action = "na.omit", weights 
                  discrimination = NULL, person = NULL, quick = FALSE, nodes = 15) {
 
   if (!is.null(discrimination) && missing(engine)) engine <- "mml"
+  choose_engine <- missing(engine) && engine == "lme4" && !quick && missing(control)
   if (!is.character(engine) || length(engine) != 1 || !engine %in% c("lme4", "blme", "mml")) {
     stop("'engine' must be \"lme4\", \"blme\", or \"mml\".", call. = FALSE)
   }
@@ -91,6 +97,14 @@ eirm <- function(formula, data, engine = "lme4", na.action = "na.omit", weights 
 
   data <- as.data.frame(data)
   eirm_formula <- as.formula(formula)
+  if (choose_engine && !is.null(partial_credit(eirm_formula, data))) {
+    if (one_random_intercept(eirm_formula, data)) {
+      engine <- "mml"
+      message("Using engine = \"mml\" to estimate the partial credit model exactly.")
+    } else {
+      message("The lme4 engine approximates the partial credit model. See ?polyreformat for the alternatives.")
+    }
+  }
 
   # The fitting functions look these arguments up in the environment of the formula. Without this step,
   # they are not found when the formula was created outside of this function.
@@ -135,4 +149,11 @@ eirm <- function(formula, data, engine = "lme4", na.action = "na.omit", weights 
                  person = person,
                  data = data),
             class = "eirm")
+}
+
+# Is (1 | person) the only random effect?
+one_random_intercept <- function(formula, data) {
+  labels <- attr(stats::terms(formula, data = data), "term.labels")
+  random <- labels[grepl("|", labels, fixed = TRUE)]
+  length(random) == 1 && grepl("^1 \\| [^/:|+]+$", random)
 }

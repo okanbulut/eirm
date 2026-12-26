@@ -401,7 +401,7 @@ server <- function(input, output, session) {
   output$item_fit <- renderUI({
     model()
     validate(need(item_variable(), "Choose the variable that identifies items on the Model page."))
-    fit <- eirm_fit(model(), item_variable())
+    fit <- eirm_fit(model(), fitted_model()$code$whole_item)
     outside <- fit$infit < 0.7 | fit$infit > 1.3 | fit$outfit < 0.7 | fit$outfit > 1.3
     html_table(data.frame(Item = as.character(fit$item), Responses = fit$n, Observed = fit$observed, Expected = fit$expected,
                           Infit = fit$infit, Outfit = fit$outfit), outside)

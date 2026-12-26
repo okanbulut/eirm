@@ -37,8 +37,8 @@ or a matrix. See Details.}
 }
 \value{
 Reformatted data for explanatory item response modeling. The new variables are \code{polycategory}
-(the category or node), \code{polyresponse} (the dichotomous response), and \code{polyitem} (the
-combination of item and category).
+(the category or node), \code{polyresponse} (the dichotomous response), \code{polyitem} (the
+combination of item and category), and \code{polyid} (the original response that a row belongs to).
 }
 \description{
 This function prepares the data with polytomous item responses for explanatory item response modeling.
@@ -57,6 +57,13 @@ below it, as in the partial credit model: for \code{cat_k}, responses in categor
 category k-1 are 0, and all others are missing. With sequential coding, \code{polyresponse} shows whether a
 person who reached category k-1 went on to category k or higher, as in the sequential (continuation-ratio)
 model: responses below category k-1 are missing.
+
+The comparisons of the adjacent-category coding depend on each other: which of them a person takes part in is itself
+a result of the response. \code{\link{eirm}} takes this into account with \code{engine = "mml"}, which it selects
+by default for models with one random intercept, and then estimates the partial credit model exactly. For this,
+keep the rows with a missing \code{polyresponse}. Other engines treat the comparisons as independent responses. This
+is an approximation that makes persons and steps look more similar than they are. Sequential coding does not have
+this problem and can be used with every engine.
 
 A matrix describes any other response process as a tree (i.e., IRTree models). It has one row for each response
 category, in order, and one column for each decision (node), with the values 0, 1, or NA if a response does

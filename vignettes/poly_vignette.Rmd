@@ -47,7 +47,9 @@ and
 
 **NOTE:** If the data are in a wide format, `polyreformat` can reshape them at the same time with `wide = TRUE`. To add item covariates while reshaping, use the `eirm_long` function first.
 
-Several polytomous models can be estimated using the reformatted data:
+Please keep the rows with a missing `polyresponse`. They are needed to estimate the models exactly.
+
+Several polytomous models can be estimated using the reformatted data. For models with a random effect for persons only, `eirm` recognizes the data from `polyreformat` and calculates the likelihood of the original responses, as in the partial credit model:
 
 **Model 1:** It explains only the first threshold (i.e., threshold from no to perhaps) based on explanatory variables:
 
@@ -66,10 +68,10 @@ mod2 <- eirm(formula = "polyresponse ~ -1 + btype + situ + mode +
 print(mod2)
 ```
 
-**Model 3:** This is the partial credit model, with one parameter for each step of each item. The variable `polyitem` combines the items with their steps. With `quick = TRUE`, the estimation is faster but approximate:
+**Model 3:** This is the partial credit model, with one parameter for each step of each item. The variable `polyitem` combines the items with their steps:
 
 ```{r}
-pcm <- eirm(formula = "polyresponse ~ -1 + polyitem + (1|id)", data = VerbAgg2, quick = TRUE)
+pcm <- eirm(formula = "polyresponse ~ -1 + polyitem + (1|id)", data = VerbAgg2)
 ```
 
 The person-item map shows the steps of each item in the same row. A person whose ability equals the difficulty of a step is equally likely to choose either of its two categories. The lines are 95% confidence intervals:
@@ -80,14 +82,31 @@ plot(pcm, difficulty = TRUE)
 
 The steps of an item do not have to be in order. For example, if the second step is easier than the first one, few persons choose the category in the middle.
 
+**Model 4:** This is the generalized partial credit model, where items also differ in their discrimination:
+
+```{r}
+gpcm <- eirm(formula = "polyresponse ~ -1 + polyitem + (1|id)", data = VerbAgg2, discrimination = "item")
+eirm_compare(pcm, gpcm)
+```
+
+The fit statistics compare the observed and expected categories (0 = no, 1 = perhaps, 2 = yes) of each item:
+
+```{r}
+head(eirm_fit(pcm, item = "item"))
+```
+
+### Exact and approximate estimation
+
+The rows of the reformatted data are not independent: whether a person takes part in the comparison of "perhaps" and "yes" is itself a result of the response. The exact estimation takes this into account. The lme4 engine treats the rows as separate responses, which makes persons and steps look more similar than they are. It is used for models with further random effects, such as random item effects, and with `quick = TRUE` or `engine = "lme4"`. For such models, sequential coding is an alternative that needs no approximation.
+
 ## Other ways to code the responses
 
 By default, `polyreformat` compares each response category with the category below it (adjacent-category coding). With sequential coding, each threshold is a step that persons take one after another. Persons who said "perhaps" or "yes" passed the first step, and only they can take the second step from "perhaps" to "yes":
 
 ```{r}
 VerbAgg3 <- polyreformat(data = VerbAgg, id.var = "id", coding = "sequential")
-mod3 <- eirm(formula = "polyresponse ~ -1 + polycategory + btype + (1|id)", data = VerbAgg3)
-print(mod3)
+seq1 <- eirm(formula = "polyresponse ~ -1 + polycategory + btype + (1|id)", data = VerbAgg3)
+print(seq1)
 ```
 
 Any other response process can be described with a matrix that has one row for each category and one column for each decision. See `?polyreformat` for an example.

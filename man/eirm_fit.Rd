@@ -25,7 +25,8 @@ eirm_fit(x, item = NULL, by = c("item", "person"))
 }
 \value{
 A data frame of class \code{eirm_fit} with the number of responses (n), the observed and expected
-proportion of responses, infit, and outfit.
+proportion of responses, infit, and outfit. For partial credit models (see \code{\link{polyreformat}}), the
+statistics refer to the whole response, and the observed and expected values are means of the categories 0, 1, 2, etc.
 }
 \description{
 This function calculates infit and outfit statistics, which show how well the responses to each item (or of each

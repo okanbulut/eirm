@@ -2,7 +2,7 @@ test_that("complete responses get adjacent-category coding", {
   out <- poly_long(VerbAgg)
 
   expect_equal(nrow(out), 2 * nrow(VerbAgg))
-  expect_equal(names(out), c(names(VerbAgg), "polycategory", "polyresponse", "polyitem"))
+  expect_equal(names(out), c(names(VerbAgg), "polycategory", "polyresponse", "polyitem", "polyid"))
   expect_equal(levels(out$polycategory), c("cat_perhaps", "cat_yes"))
 
   first <- out[out$polycategory == "cat_perhaps", ]

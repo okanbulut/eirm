@@ -112,6 +112,18 @@ test_that("the app handles wide data with several response categories", {
   })
 })
 
+test_that("the app estimates generalized partial credit models", {
+  shiny::testServer(shiny::shinyAppDir(app_dir), {
+    choose(session, source = "wide", shape = "wide", wide_id = "id", wide_items = names(VerbAggWide)[4:7],
+           response = "response", coding = "adjacent", discrimination = TRUE)
+    session$setInputs(estimate = 1)
+    mod <- fitted_model()$model
+    expect_false(is.null(mod$model$partial))
+    expect_equal(nrow(mod$discrimination), 4)
+    expect_match(output$item_fit$html, names(VerbAggWide)[4])
+  })
+})
+
 test_that("the app explains what is missing", {
   shiny::testServer(shiny::shinyAppDir(app_dir), {
     choose(session, response = "")
