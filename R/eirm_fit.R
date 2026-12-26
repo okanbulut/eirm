@@ -17,7 +17,8 @@
 #' not significance tests.
 #'
 #' @return A data frame of class \code{eirm_fit} with the number of responses (n), the observed and expected
-#' proportion of responses, infit, and outfit.
+#' proportion of responses, infit, and outfit. For partial credit models (see \code{\link{polyreformat}}), the
+#' statistics refer to the whole response, and the observed and expected values are means of the categories 0, 1, 2, etc.
 #'
 #' @examples
 #' data("VerbAgg")
@@ -39,6 +40,19 @@ eirm_fit <- function(x, item = NULL, by = c("item", "person")) {
   p <- unname(fitted(x))
   y <- observed(x)
   variance <- p * (1 - p)
+  partial <- if (is_mml(x$model)) x$model$partial
+  if (!is.null(partial)) {
+    responses <- seq_along(partial$category)
+    values <- if (by == "person") partial$person else as.factor(x$data[[item]])[partial$rows]
+    # The fit of whole responses, unless the variable stands for single steps
+    if (by == "person" || all(values == rep(values[responses], partial$n))) {
+      unit <- droplevels(values[responses])
+      moments <- category_moments(x$model)
+      p <- moments$expected
+      y <- partial$category
+      variance <- moments$variance
+    }
+  }
   index <- as.integer(unit)
   total <- function(v) as.vector(rowsum(v, index))
   n <- total(rep(1, length(y)))

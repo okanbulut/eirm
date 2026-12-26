@@ -128,8 +128,8 @@ or a matrix. See Details.</p></dd>
 <p>Reformatted data for explanatory item response modeling. The new variables are <code>polycategory</code></p>
 
 
-<p>(the category or node), <code>polyresponse</code> (the dichotomous response), and <code>polyitem</code> (the
-combination of item and category).</p>
+<p>(the category or node), <code>polyresponse</code> (the dichotomous response), <code>polyitem</code> (the
+combination of item and category), and <code>polyid</code> (the original response that a row belongs to).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -142,6 +142,12 @@ below it, as in the partial credit model: for <code>cat_k</code>, responses in c
 category k-1 are 0, and all others are missing. With sequential coding, <code>polyresponse</code> shows whether a
 person who reached category k-1 went on to category k or higher, as in the sequential (continuation-ratio)
 model: responses below category k-1 are missing.</p>
+<p>The comparisons of the adjacent-category coding depend on each other: which of them a person takes part in is itself
+a result of the response. <code><a href="eirm.html">eirm</a></code> takes this into account with <code>engine = "mml"</code>, which it selects
+by default for models with one random intercept, and then estimates the partial credit model exactly. For this,
+keep the rows with a missing <code>polyresponse</code>. Other engines treat the comparisons as independent responses. This
+is an approximation that makes persons and steps look more similar than they are. Sequential coding does not have
+this problem and can be used with every engine.</p>
 <p>A matrix describes any other response process as a tree (i.e., IRTree models). It has one row for each response
 category, in order, and one column for each decision (node), with the values 0, 1, or NA if a response does
 not involve the decision. The column names become the levels of <code>polycategory</code>.</p>
@@ -159,13 +165,13 @@ not involve the decision. The column names become the levels of <code>polycatego
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4    21      F S1WantCurse perhaps  4 curse other want  Y  cat_perhaps</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5    17      F S1WantCurse perhaps  5 curse other want  Y  cat_perhaps</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6    21      F S1WantCurse     yes  6 curse other want  Y  cat_perhaps</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   polyresponse                polyitem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            0 S1WantCurse.cat_perhaps</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            0 S1WantCurse.cat_perhaps</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            1 S1WantCurse.cat_perhaps</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4            1 S1WantCurse.cat_perhaps</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5            1 S1WantCurse.cat_perhaps</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           NA S1WantCurse.cat_perhaps</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   polyresponse                polyitem polyid</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1            0 S1WantCurse.cat_perhaps      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2            0 S1WantCurse.cat_perhaps      2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3            1 S1WantCurse.cat_perhaps      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4            1 S1WantCurse.cat_perhaps      4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5            1 S1WantCurse.cat_perhaps      5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           NA S1WantCurse.cat_perhaps      6</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Sequential coding</span></span></span>
 <span class="r-in"><span><span class="va">VerbAgg3</span> <span class="op">&lt;-</span> <span class="fu">polyreformat</span><span class="op">(</span>data<span class="op">=</span><span class="va">VerbAgg</span>, id.var <span class="op">=</span> <span class="st">"id"</span>, coding <span class="op">=</span> <span class="st">"sequential"</span><span class="op">)</span></span></span>

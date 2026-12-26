@@ -98,6 +98,12 @@ responses, \code{fitted} and \code{predict} predicted probabilities, \code{resid
 Standard R functions for the results of the \code{\link{eirm}} function. They work in the same way for all
 estimation engines.
 }
+\details{
+For partial credit models (see \code{\link{polyreformat}}), \code{nobs} counts the original responses, and
+predictions refer to \code{polyresponse}: the probability of a category if the response is either in this category or
+in the one below it. \code{simulate} returns values for all steps of each response, with NA for those that are
+not involved, so that they can replace \code{polyresponse} in the data.
+}
 \examples{
 data("VerbAgg")
 mod <- eirm("r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)

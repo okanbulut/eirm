@@ -71,6 +71,7 @@
 <li>
 <code>engine = "blme"</code> needs the blme package to be installed. The Shiny app needs shiny and bslib.</li>
 <li>The default optimizer is now <code>nloptwrap</code> instead of optimx. Estimates can differ in the third or fourth decimal. To get the previous results, install optimx and use <code>control = glmerControl(optimizer = "optimx", calc.derivs = FALSE, optCtrl = list(method = "nlminb", starttests = FALSE, kkt = FALSE))</code>.</li>
+<li>Partial credit models, estimated from the data of <code><a href="../reference/polyreformat.html">polyreformat()</a></code>, now use the exact likelihood of the responses. Previous versions treated the comparisons of neighbouring categories as independent responses, which makes persons and steps look more similar than they are. Set <code>engine = "lme4"</code> to get the previous results. Models with several random effects still use this approximation.</li>
 <li>
 <code><a href="../reference/marginalplot.html">marginalplot()</a></code> calculates the probabilities itself instead of using ggeffects. Numeric predictors that are not in the plot are held at their mean.</li>
 <li>The package no longer prints a message when it is loaded. Use <code>citation("eirm")</code> to see how to cite it.</li>
@@ -83,6 +84,7 @@
 <code><a href="../reference/eirm.html">eirm()</a></code> estimates two-parameter (2PL) models with the new argument <code>discrimination</code>, either with one discrimination for each item or explained by item covariates.</li>
 <li>
 <code><a href="../reference/eirm_zones.html">eirm_zones()</a></code> draws a new figure for two-parameter models, the transition zone plot, which shows difficulty, discrimination, and persons on one scale.</li>
+<li>With polytomous data, <code>discrimination = "item"</code> gives the generalized partial credit model.</li>
 <li>The new <code>engine = "mml"</code> estimates models with one random effect for persons with marginal maximum likelihood and adaptive quadrature. It is more accurate than the Laplace approximation of lme4 and usually faster.</li>
 <li>
 <code>eirm(quick = TRUE)</code> gives fast, approximate results for exploring large data.</li>

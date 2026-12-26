@@ -27,6 +27,12 @@
 #' \code{simulate} a data frame with simulated responses (0 or 1), \code{anova} the same model comparison as
 #' \code{\link{eirm_compare}}, and \code{summary} the parameters along with random effects and fit statistics.
 #'
+#' @details
+#' For partial credit models (see \code{\link{polyreformat}}), \code{nobs} counts the original responses, and
+#' predictions refer to \code{polyresponse}: the probability of a category if the response is either in this category or
+#' in the one below it. \code{simulate} returns values for all steps of each response, with NA for those that are
+#' not involved, so that they can replace \code{polyresponse} in the data.
+#'
 #' @examples
 #' data("VerbAgg")
 #' mod <- eirm("r2 ~ -1 + situ + btype + (1|id)", data = VerbAgg)
@@ -141,6 +147,7 @@ simulate.eirm <- function(object, nsim = 1, seed = NULL, ...) {
     return(as.data.frame(out))
   }
   mod <- object$model
+  if (!is.null(mod$partial)) return(simulate_partial(object, nsim))
   eta <- predict(object, type = "link", random = FALSE)
   a <- drop(mod$D %*% mod$alpha)
   out <- lapply(seq_len(nsim), function(i) {
@@ -149,6 +156,21 @@ simulate.eirm <- function(object, nsim = 1, seed = NULL, ...) {
   })
   names(out) <- paste0("sim_", seq_len(nsim))
   as.data.frame(out, row.names = rownames(mod$frame))
+}
+
+# Simulated responses with several categories, in the form of polyreformat(): one row for each step
+simulate_partial <- function(x, nsim) {
+  p <- x$model$partial
+  out <- lapply(seq_len(nsim), function(i) {
+    probability <- category_moments(x$model, stats::rnorm(nlevels(p$person)))$probability
+    reached <- t(apply(probability, 1, cumsum))[, seq_len(p$n), drop = FALSE]
+    category <- rowSums(stats::runif(nrow(reached)) > reached)
+    step <- rep(seq_len(p$n), each = length(category))
+    ifelse(step == category, 1, ifelse(step == category + 1, 0, NA))
+  })
+  names(out) <- paste0("sim_", seq_len(nsim))
+  out <- as.data.frame(out, row.names = rownames(x$data)[p$rows])
+  out[order(p$rows), , drop = FALSE]
 }
 
 #' @rdname eirm-methods

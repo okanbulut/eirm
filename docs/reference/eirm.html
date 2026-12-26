@@ -109,7 +109,7 @@ used for 'explaining' item responses.</p></dd>
 
 
 <dt>engine</dt>
-<dd><p>Estimation engine: "lme4" (default) for <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer</a></code>, "blme" for maximum
+<dd><p>Estimation engine: "lme4" (default for most models) for <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer</a></code>, "blme" for maximum
 a posteriori estimation (requires the <span class="pkg">blme</span> package), or "mml" for the marginal maximum
 likelihood engine of this package. See Details.</p></dd>
 
@@ -204,6 +204,10 @@ predictor does not vary within persons. Only item parameters change sign when di
 The "mml" engine integrates over a normally distributed latent trait with adaptive Gauss-Hermite quadrature. It
 needs exactly one random intercept, for persons, is usually faster, and is the only engine that estimates
 discriminations.</p>
+<p>For polytomous responses from <code><a href="polyreformat.html">polyreformat</a></code> with adjacent-category coding, the "mml" engine estimates
+the partial credit model with its exact likelihood, or the generalized partial credit model if
+<code>discrimination</code> is given. It is the default for such data if the model has only a random intercept for
+persons. The other engines, and <code>quick = TRUE</code>, approximate the partial credit model.</p>
 <p>With <code>discrimination</code>, the log-odds of a correct response are
 \(x_{pi}'\beta + a_i (\theta_p + z_p'\gamma)\), where the latent trait
 \(\theta\) has a variance of 1. Person covariates (\(z\)) thus predict the latent trait, and their

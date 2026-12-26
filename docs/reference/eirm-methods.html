@@ -187,6 +187,13 @@ responses, <code>fitted</code> and <code>predict</code> predicted probabilities,
 <code>simulate</code> a data frame with simulated responses (0 or 1), <code>anova</code> the same model comparison as
 <code><a href="eirm_compare.html">eirm_compare</a></code>, and <code>summary</code> the parameters along with random effects and fit statistics.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For partial credit models (see <code><a href="polyreformat.html">polyreformat</a></code>), <code>nobs</code> counts the original responses, and
+predictions refer to <code>polyresponse</code>: the probability of a category if the response is either in this category or
+in the one below it. <code>simulate</code> returns values for all steps of each response, with NA for those that are
+not involved, so that they can replace <code>polyresponse</code> in the data.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

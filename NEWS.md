@@ -9,6 +9,7 @@ This version is a major update. It adds two-parameter models, a set of functions
 - `library(eirm)` attaches only lme4. If your code uses functions from blme, reshape2, or optimx, please load these packages yourself. The pipe `%>%` is no longer exported; use the pipe of R (`|>`) or load magrittr.
 - `engine = "blme"` needs the blme package to be installed. The Shiny app needs shiny and bslib.
 - The default optimizer is now `nloptwrap` instead of optimx. Estimates can differ in the third or fourth decimal. To get the previous results, install optimx and use `control = glmerControl(optimizer = "optimx", calc.derivs = FALSE, optCtrl = list(method = "nlminb", starttests = FALSE, kkt = FALSE))`.
+- Partial credit models, estimated from the data of `polyreformat()`, now use the exact likelihood of the responses. Previous versions treated the comparisons of neighbouring categories as independent responses, which makes persons and steps look more similar than they are. Set `engine = "lme4"` to get the previous results. Models with several random effects still use this approximation.
 - `marginalplot()` calculates the probabilities itself instead of using ggeffects. Numeric predictors that are not in the plot are held at their mean.
 - The package no longer prints a message when it is loaded. Use `citation("eirm")` to see how to cite it.
 
@@ -17,6 +18,7 @@ This version is a major update. It adds two-parameter models, a set of functions
 - `eirm_interpret()` turns estimates into odds ratios with confidence intervals, shows how many percent the odds increase or decrease, highlights significant effects, and explains each parameter in a sentence. Its `plot()` method shows the odds ratios.
 - `eirm()` estimates two-parameter (2PL) models with the new argument `discrimination`, either with one discrimination for each item or explained by item covariates.
 - `eirm_zones()` draws a new figure for two-parameter models, the transition zone plot, which shows difficulty, discrimination, and persons on one scale.
+- With polytomous data, `discrimination = "item"` gives the generalized partial credit model.
 - The new `engine = "mml"` estimates models with one random effect for persons with marginal maximum likelihood and adaptive quadrature. It is more accurate than the Laplace approximation of lme4 and usually faster.
 - `eirm(quick = TRUE)` gives fast, approximate results for exploring large data.
 - `eirm_compare()` (and `anova()`) compares models and shows how much of the differences between items the covariates explain.
