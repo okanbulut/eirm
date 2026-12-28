@@ -21,20 +21,13 @@ remotes::install_github("okanbulut/eirm")
 
 :::
 ::: {.hero-figure}
-<img src="reference/figures/README-transition-zones-1.png" alt="Transition zone plot of 24 verbal aggression items. The ability distribution is at the top, and each item is a bar whose position shows its difficulty and whose length shows its discrimination.">
 
-The [transition zone plot](articles/zones_vignette.html) shows difficulty, discrimination, and persons on one scale.
+<video class="tour" src="eirm-video.mp4" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 83 seconds, no sound" aria-describedby="tour-text"> <a href="eirm-video.mp4">Watch the video</a> </video>
+
+[The video asks what makes items harder and why some people score higher, then answers with real data. 83 seconds, no sound.]{#tour-text}
+
 :::
 :::
-
-## A short tour
-
-<video class="tour" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 83 seconds, no sound" aria-describedby="tour-text">
-<source src="eirm-video.mp4" type="video/mp4">
-<a href="eirm-video.mp4">Watch the video</a>
-</video>
-
-[The video asks what makes items easier or harder and whether some groups of test takers are more successful, and shows how explanatory item response modeling answers these questions. It then follows the answers of 316 people to 24 items about verbal aggression. It shows why some items get fewer yes answers and why some people say yes more often, reads the results as changes in odds, and turns the item curves into a transition zone plot. It has no sound.]{#tour-text .tour-text}
 
 ## From a formula to an answer
 
@@ -65,6 +58,28 @@ eirm_interpret(model, outcome = "an aggressive response")
 ::: {.effect .none}
 **+35%** [Men compared with women]{.name} [The difference is not statistically significant.]{.what}
 :::
+:::
+:::
+
+## Items and test takers on one scale
+
+::: {.zones}
+<img src="reference/figures/README-transition-zones-1.png" alt="Transition zone plot of 24 verbal aggression items. The ability distribution is at the top, and each item is a bar whose position shows its difficulty and whose length shows its discrimination.">
+
+::: {.zones-text}
+The transition zone plot shows difficulty, discrimination, and persons together. Each bar covers the part of the scale where the probability of a response rises from 25% to 75%, so shorter bars mean a higher discrimination.
+
+```r
+model_2pl <- eirm(
+  r2 ~ -1 + item + (1 | id),
+  data = VerbAgg,
+  discrimination = "item"
+)
+
+eirm_zones(model_2pl)
+```
+
+[Read the guide](articles/zones_vignette.html){.btn .btn-outline-primary}
 :::
 :::
 
