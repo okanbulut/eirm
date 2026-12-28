@@ -7,9 +7,9 @@ title: Explanatory item response modeling in R
 
 <img src="logo.svg" class="hero-logo" alt="eirm logo">
 
-## Find out why some items are harder than others {.headline}
+## Understand items and test takers {.headline}
 
-eirm estimates explanatory item response models in R, and tells you what the results mean in plain language.
+eirm estimates explanatory item response models in R. It shows why some items are harder and why some test takers do better, and tells you what the results mean in plain language.
 
 ```r
 remotes::install_github("okanbulut/eirm")
@@ -21,9 +21,11 @@ remotes::install_github("okanbulut/eirm")
 
 :::
 ::: {.hero-figure}
-<img src="reference/figures/README-transition-zones-1.png" alt="Transition zone plot of 24 verbal aggression items. The ability distribution is at the top, and each item is a bar whose position shows its difficulty and whose length shows its discrimination.">
 
-The [transition zone plot](articles/zones_vignette.html) shows difficulty, discrimination, and persons on one scale.
+<video class="tour" src="eirm-video.mp4" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 83 seconds, no sound" aria-describedby="tour-text"> <a href="eirm-video.mp4">Watch the video</a> </video>
+
+[The video asks what makes items harder and why some people score higher, then answers with real data. 83 seconds, no sound.]{#tour-text}
+
 :::
 :::
 
@@ -56,6 +58,28 @@ eirm_interpret(model, outcome = "an aggressive response")
 ::: {.effect .none}
 **+35%** [Men compared with women]{.name} [The difference is not statistically significant.]{.what}
 :::
+:::
+:::
+
+## Items and test takers on one scale
+
+::: {.zones}
+<img src="reference/figures/README-transition-zones-1.png" alt="Transition zone plot of 24 verbal aggression items. The ability distribution is at the top, and each item is a bar whose position shows its difficulty and whose length shows its discrimination.">
+
+::: {.zones-text}
+The transition zone plot shows difficulty, discrimination, and persons together. Each bar covers the part of the scale where the probability of a response rises from 25% to 75%, so shorter bars mean a higher discrimination.
+
+```r
+model_2pl <- eirm(
+  r2 ~ -1 + item + (1 | id),
+  data = VerbAgg,
+  discrimination = "item"
+)
+
+eirm_zones(model_2pl)
+```
+
+[Read the guide](articles/zones_vignette.html){.btn .btn-outline-primary}
 :::
 :::
 

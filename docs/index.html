@@ -86,18 +86,18 @@
 <div class="hero-text">
 <p><img src="logo.svg" class="hero-logo" alt="eirm logo"></p>
 <div class="section level2 headline">
-<h2 class="headline" id="find-out-why-some-items-are-harder-than-others">Find out why some items are harder than others<a class="anchor" aria-label="anchor" href="#find-out-why-some-items-are-harder-than-others"></a>
+<h2 class="headline" id="understand-items-and-test-takers">Understand items and test takers<a class="anchor" aria-label="anchor" href="#understand-items-and-test-takers"></a>
 </h2>
-<p>eirm estimates explanatory item response models in R, and tells you what the results mean in plain language.</p>
+<p>eirm estimates explanatory item response models in R. It shows why some items are harder and why some test takers do better, and tells you what the results mean in plain language.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"okanbulut/eirm"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/remotes/man/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"okanbulut/eirm"</span><span class="op">)</span></span></code></pre></div>
 <p><span class="install-note">Version 1.0.0 is on GitHub now and will follow on CRAN. <code>install.packages("eirm")</code> may still give you the previous version.</span></p>
 <p><a href="articles/dich_vignette.html" class="btn btn-primary">Get started</a> <a href="reference/index.html" class="btn btn-outline-primary">See all functions</a></p>
 </div>
 </div>
 <div class="hero-figure">
-<p><img src="reference/figures/README-transition-zones-1.png" alt="Transition zone plot of 24 verbal aggression items. The ability distribution is at the top, and each item is a bar whose position shows its difficulty and whose length shows its discrimination."></p>
-<p>The <a href="articles/zones_vignette.html">transition zone plot</a> shows difficulty, discrimination, and persons on one scale.</p>
+<video class="tour" src="eirm-video.mp4" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 83 seconds, no sound" aria-describedby="tour-text"><a href="eirm-video.mp4">Watch the video</a>
+</video><p><span id="tour-text">The video asks what makes items harder and why some people score higher, then answers with real data. 83 seconds, no sound.</span></p>
 </div>
 </div>
 <div class="section level2">
@@ -127,6 +127,25 @@
 <div class="effect none">
 <p><strong>+35%</strong> <span class="name">Men compared with women</span> <span class="what">The difference is not statistically significant.</span></p>
 </div>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="items-and-test-takers-on-one-scale">Items and test takers on one scale<a class="anchor" aria-label="anchor" href="#items-and-test-takers-on-one-scale"></a>
+</h2>
+<div class="zones">
+<p><img src="reference/figures/README-transition-zones-1.png" alt="Transition zone plot of 24 verbal aggression items. The ability distribution is at the top, and each item is a bar whose position shows its difficulty and whose length shows its discrimination."></p>
+<div class="zones-text">
+<p>The transition zone plot shows difficulty, discrimination, and persons together. Each bar covers the part of the scale where the probability of a response rises from 25% to 75%, so shorter bars mean a higher discrimination.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">model_2pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/eirm.html">eirm</a></span><span class="op">(</span></span>
+<span>  <span class="va">r2</span> <span class="op">~</span> <span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="va">item</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">VerbAgg</span>,</span>
+<span>  discrimination <span class="op">=</span> <span class="st">"item"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/eirm_zones.html">eirm_zones</a></span><span class="op">(</span><span class="va">model_2pl</span><span class="op">)</span></span></code></pre></div>
+<p><a href="articles/zones_vignette.html" class="btn btn-outline-primary">Read the guide</a></p>
 </div>
 </div>
 </div>
@@ -185,7 +204,7 @@
 <h2 id="no-programming-needed">No programming needed<a class="anchor" aria-label="anchor" href="#no-programming-needed"></a>
 </h2>
 <p>The Shiny app does the same analyses from menus, and gives you the plots, a report, and the R code.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/eirmShiny.html">eirmShiny</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>This is a new version of the app. Huseyin Yildiz developed the original one.</p>
 </div>
