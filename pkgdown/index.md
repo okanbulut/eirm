@@ -24,7 +24,7 @@ remotes::install_github("okanbulut/eirm")
 
 <video class="tour" src="eirm-video.mp4" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 83 seconds, no sound" aria-describedby="tour-text"> <a href="eirm-video.mp4">Watch the video</a> </video>
 
-[The video asks what makes items harder and why some people score higher, then answers with real data. 83 seconds, no sound.]{#tour-text}
+[Watch this brief video about how eirm works.]{#tour-text}
 
 :::
 :::
