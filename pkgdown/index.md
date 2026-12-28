@@ -3,14 +3,22 @@ title: Explanatory item response modeling in R
 ---
 
 ::: {.hero}
-::: {.hero-text}
-
 <img src="logo.svg" class="hero-logo" alt="eirm logo">
 
 ## Understand items and test takers {.headline}
 
 eirm estimates explanatory item response models in R. It shows why some items are harder and why some test takers do better, and tells you what the results mean in plain language.
+:::
 
+::: {.hero-video}
+
+<video class="tour" src="eirm-video.mp4" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 83 seconds, no sound" aria-describedby="tour-text"> <a href="eirm-video.mp4">Watch the video</a> </video>
+
+[Watch this brief video about how eirm works.]{#tour-text}
+
+:::
+
+::: {.hero-start}
 ```r
 remotes::install_github("okanbulut/eirm")
 ```
@@ -18,15 +26,6 @@ remotes::install_github("okanbulut/eirm")
 [Version 1.0.0 is on GitHub now and will follow on CRAN. `install.packages("eirm")` may still give you the previous version.]{.install-note}
 
 [Get started](articles/dich_vignette.html){.btn .btn-primary} [See all functions](reference/index.html){.btn .btn-outline-primary}
-
-:::
-::: {.hero-figure}
-
-<video class="tour" src="eirm-video.mp4" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 83 seconds, no sound" aria-describedby="tour-text"> <a href="eirm-video.mp4">Watch the video</a> </video>
-
-[Watch this brief video about how eirm works.]{#tour-text}
-
-:::
 :::
 
 ## From a formula to an answer
