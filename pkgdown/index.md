@@ -27,6 +27,15 @@ The [transition zone plot](articles/zones_vignette.html) shows difficulty, discr
 :::
 :::
 
+## A one-minute tour
+
+<video class="tour" controls muted playsinline preload="none" width="1920" height="1080" poster="eirm-video-poster.jpg" aria-label="Animated tour of the eirm package, 57 seconds, no sound" aria-describedby="tour-text">
+<source src="eirm-video.mp4" type="video/mp4">
+<a href="eirm-video.mp4">Watch the video</a>
+</video>
+
+[The video follows the answers of 316 people to 24 items about verbal aggression. It stacks the answers by item, explains the differences with a formula, reads the results as changes in odds, and turns the item curves into a transition zone plot. It has no sound.]{#tour-text .tour-text}
+
 ## From a formula to an answer
 
 Do people find it easier to say that they *want* to react aggressively than that they *would do* it? Describe the items and persons in a formula, and read the answer.
