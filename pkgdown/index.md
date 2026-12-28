@@ -7,9 +7,9 @@ title: Explanatory item response modeling in R
 
 <img src="logo.svg" class="hero-logo" alt="eirm logo">
 
-## Find out why some items are harder than others {.headline}
+## Understand items and test takers {.headline}
 
-eirm estimates explanatory item response models in R, and tells you what the results mean in plain language.
+eirm estimates explanatory item response models in R. It shows why some items are harder and why some test takers do better, and tells you what the results mean in plain language.
 
 ```r
 remotes::install_github("okanbulut/eirm")
