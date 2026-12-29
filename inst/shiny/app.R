@@ -115,7 +115,7 @@ ui <- page_navbar(
     p("Bulut, O., Gorgun, G., & Yildirim-Erbasli, S. N. (2021). Estimating explanatory extensions of dichotomous and polytomous Rasch models: ",
       "The eirm package in R.", em("Psych, 3"), "(3), 308-321.", a("https://doi.org/10.3390/psych3030023", href = "https://doi.org/10.3390/psych3030023")),
     h3("Learn more"),
-    p(a("Tutorials and documentation", href = "https://okanbulut.github.io/eirm/"), " and ",
+    p(a("Tutorials and documentation", href = "https://www.okanbulut.com/eirm/"), " and ",
       a("source code", href = "https://github.com/okanbulut/eirm")),
     p(class = "hint", "eirm is free software under the GNU General Public License, version 3 or later."))),
 

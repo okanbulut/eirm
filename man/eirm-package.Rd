@@ -16,7 +16,7 @@ and nonlinear approach}. New York: Springer-Verlag.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://okanbulut.github.io/eirm/}
+  \item \url{https://www.okanbulut.com/eirm/}
   \item \url{https://github.com/okanbulut/eirm}
   \item Report bugs at \url{https://github.com/okanbulut/eirm/issues}
 }

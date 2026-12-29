@@ -84,7 +84,7 @@ Huseyin Yildiz.
 
 ### Examples
 
-Please visit <https://okanbulut.github.io/eirm> for documentation and
+Please visit <https://www.okanbulut.com/eirm/> for documentation and
 vignettes. For questions about the functionality, you may either contact
 me via email or also file an issue.
 
@@ -199,10 +199,10 @@ eirm_zones(mod2, latdim = "Verbal Aggression")
 The vignettes show more examples:
 
 1.  [Estimating dichotomous explanatory IRT
-    models](https://okanbulut.github.io/eirm/articles/dich_vignette.html)
+    models](https://www.okanbulut.com/eirm/articles/dich_vignette.html)
     with binary data (e.g., 0 = Wrong, 1 = Right)
 2.  [Estimating polytomous explanatory IRT
-    models](https://okanbulut.github.io/eirm/articles/poly_vignette.html)
+    models](https://www.okanbulut.com/eirm/articles/poly_vignette.html)
     with ordinal data (e.g., 1 = No, 2 = Maybe, 3 = Yes)
 3.  Interpreting models, estimating 2PL models, comparing models, and
     testing for DIF: `vignette("analysis_vignette", package = "eirm")`
