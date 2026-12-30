@@ -32,6 +32,12 @@ ability_layers <- function(theta, range, base, height, label = "Ability Distribu
   spread <- if (length(theta) > 1) stats::sd(theta) else 0
   text <- 3.3 * cex.gen
 
+  # The label moves to the right if it would touch the curve on the left
+  position <- (density$x - range[1]) / diff(range)
+  left <- max(density$y[position < 0.24]) / max(density$y)
+  right <- max(density$y[position > 0.76]) / max(density$y)
+  side <- if (left > 0.65 && right < left) 2 else 1
+
   distribution <- list(
     ggplot2::geom_ribbon(aes(x = .data$x, ymin = base, ymax = .data$y), data = persons,
                          fill = eirm_colours[["light"]]),
@@ -46,9 +52,9 @@ ability_layers <- function(theta, range, base, height, label = "Ability Distribu
                          data = data.frame(x = center + c(-0.5, 0.5) * spread, y = base + 0.2 * height,
                                            label = paste0(c("-1 SD", "+1 SD"), "\n(", two_digits(spread), ")")))
     },
-    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), hjust = 0, vjust = 1, size = text,
+    ggplot2::geom_text(aes(x = .data$x, y = .data$y, label = .data$label), hjust = side - 1, vjust = 1, size = text,
                        fontface = "bold", colour = "#3C4657",
-                       data = data.frame(x = range[1], y = base + height,
+                       data = data.frame(x = range[side], y = base + height,
                                          label = paste0(label, "\n(", length(theta), " persons)"))))
 
   # The mean is prominent in the distribution and faint behind the items

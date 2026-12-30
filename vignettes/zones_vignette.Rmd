@@ -51,7 +51,7 @@ eirm_zones(mod, latdim = "Verbal Aggression")
 - **Each bar** is the transition zone of an item: the part of the scale where the probability of a response rises from 25% to 75%.
 - **The mark inside a bar** is the difficulty, where the probability is 50%.
 - **The length of a bar** shows the discrimination. A short bar means that the probability rises quickly, so the item separates persons sharply. The column "Disc." gives the value.
-- **"Persons in Zone"** is the percentage of persons whose ability lies inside the bar. The item tells us the most about these persons.
+- **"Persons in Zone"** is the expected percentage of persons whose ability lies inside the bar. The item tells us the most about these persons. The percentage considers that abilities are estimated with error, so it can differ slightly from a count of the estimates in the bar.
 
 An item can have a high discrimination and still tell us little about a sample, if its zone lies where there are few persons. The item at the top of the figure is an example of a zone that most persons do not reach.
 

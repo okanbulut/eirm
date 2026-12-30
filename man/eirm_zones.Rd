@@ -30,8 +30,8 @@ in addition to the zone (default: FALSE).}
 
 \item{sorted}{Whether the items should be sorted by their difficulty (default: TRUE).}
 
-\item{labels}{Whether to print the discrimination of each item and the percentage of persons in its zone
-next to the bars (default: TRUE).}
+\item{labels}{Whether to print the discrimination of each item and the expected percentage of persons in its
+zone next to the bars (default: TRUE).}
 
 \item{main}{Main title of the plot.}
 
@@ -42,7 +42,7 @@ be magnified (default: 1).}
 }
 \value{
 A ggplot2 object. Its element \code{data} contains the zones: difficulty, discrimination, lower
-and upper end, width, and the proportion of persons inside.
+and upper end, width, and the expected proportion of persons inside.
 }
 \description{
 Shows item difficulty, item discrimination, and the distribution of persons on a single scale. Each item
@@ -65,7 +65,12 @@ with \code{prob}. The default limits are symmetric around the difficulty, where 
 gives at least 75\% of its maximum information to the persons between them. Wider limits, such as
 \code{prob = c(0.1, 0.9)}, include persons for whom the item is less informative (at least 36\% of the maximum).
 
-Persons are shown at their estimated latent trait, including the effects of person covariates. If all items have
+Persons are shown at their estimated latent trait, including the effects of person covariates. The percentage of
+persons in a zone also considers the standard errors of these estimates: it is the average probability that the
+latent trait of a person lies in the zone. Counting the estimates instead would be misleading if a test is not very
+reliable, because estimates are closer to the mean than the latent trait itself.
+
+If all items have
 the same discrimination, as in the Rasch model, all zones have the same length.
 }
 \examples{
