@@ -92,7 +92,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>The Transition Zone Plot for 2PL Models</h1>
                         <h4 data-toc-skip class="author">Okan Bulut</h4>
             
-            <h4 data-toc-skip class="date">2026-12-26</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/okanbulut/eirm/blob/HEAD/vignettes/zones_vignette.Rmd" class="external-link"><code>vignettes/zones_vignette.Rmd</code></a></small>
       <div class="d-none name"><code>zones_vignette.Rmd</code></div>
@@ -154,9 +154,11 @@ probability is 50%.</li>
 short bar means that the probability rises quickly, so the item
 separates persons sharply. The column “Disc.” gives the value.</li>
 <li>
-<strong>“Persons in Zone”</strong> is the percentage of persons
-whose ability lies inside the bar. The item tells us the most about
-these persons.</li>
+<strong>“Persons in Zone”</strong> is the expected percentage of
+persons whose ability lies inside the bar. The item tells us the most
+about these persons. The percentage considers that abilities are
+estimated with error, so it can differ slightly from a count of the
+estimates in the bar.</li>
 </ul>
 <p>An item can have a high discrimination and still tell us little about
 a sample, if its zone lies where there are few persons. The item at the
@@ -207,11 +209,11 @@ their zones:</p>
 <span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"item"</span>, <span class="st">"difficulty"</span>, <span class="st">"discrimination"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"persons"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">zones</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">zones</span><span class="op">$</span><span class="va">persons</span><span class="op">)</span>, <span class="va">columns</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##           item  difficulty discrimination      lower     upper   persons</span></span>
-<span><span class="co">## 7  S3WantCurse -0.50959362      0.8913883 -1.7420669 0.7228797 0.7721519</span></span>
-<span><span class="co">## 19   S3DoCurse  0.17335301      1.1159433 -0.8111167 1.1578227 0.7088608</span></span>
-<span><span class="co">## 6  S2WantShout -0.01215369      1.2848035 -0.8672356 0.8429282 0.6582278</span></span>
-<span><span class="co">## 3  S1WantShout -0.06241215      1.3729108 -0.8626187 0.7377944 0.6297468</span></span>
-<span><span class="co">## 23   S4DoScold  0.26152718      1.4714978 -0.4850674 1.0081218 0.5632911</span></span></code></pre>
+<span><span class="co">## 7  S3WantCurse -0.50959362      0.8913883 -1.7420669 0.7228797 0.7464573</span></span>
+<span><span class="co">## 19   S3DoCurse  0.17335301      1.1159433 -0.8111167 1.1578227 0.6866578</span></span>
+<span><span class="co">## 6  S2WantShout -0.01215369      1.2848035 -0.8672356 0.8429282 0.6361692</span></span>
+<span><span class="co">## 3  S1WantShout -0.06241215      1.3729108 -0.8626187 0.7377944 0.6057701</span></span>
+<span><span class="co">## 23   S4DoScold  0.26152718      1.4714978 -0.4850674 1.0081218 0.5449695</span></span></code></pre>
 <p>Items with long zones appear at the top of this list, because a long
 zone covers more persons. A high percentage is therefore not a sign of a
 good item by itself. Read it together with the discrimination: the best

@@ -14,8 +14,8 @@
 #' @param full Whether to shade each item over the whole scale, with the probability going from 0\% to 100\%,
 #' in addition to the zone (default: FALSE).
 #' @param sorted Whether the items should be sorted by their difficulty (default: TRUE).
-#' @param labels Whether to print the discrimination of each item and the percentage of persons in its zone
-#' next to the bars (default: TRUE).
+#' @param labels Whether to print the discrimination of each item and the expected percentage of persons in its
+#' zone next to the bars (default: TRUE).
 #' @param main Main title of the plot.
 #' @param latdim Label of the x-axis, i.e., the name of the latent trait (default: "Latent Trait").
 #' @param cex.gen A numerical value giving the amount by which plotting text and symbols should
@@ -35,11 +35,16 @@
 #' gives at least 75\% of its maximum information to the persons between them. Wider limits, such as
 #' \code{prob = c(0.1, 0.9)}, include persons for whom the item is less informative (at least 36\% of the maximum).
 #'
-#' Persons are shown at their estimated latent trait, including the effects of person covariates. If all items have
+#' Persons are shown at their estimated latent trait, including the effects of person covariates. The percentage of
+#' persons in a zone also considers the standard errors of these estimates: it is the average probability that the
+#' latent trait of a person lies in the zone. Counting the estimates instead would be misleading if a test is not very
+#' reliable, because estimates are closer to the mean than the latent trait itself.
+#'
+#' If all items have
 #' the same discrimination, as in the Rasch model, all zones have the same length.
 #'
 #' @return A ggplot2 object. Its element \code{data} contains the zones: difficulty, discrimination, lower
-#' and upper end, width, and the proportion of persons inside.
+#' and upper end, width, and the expected proportion of persons inside.
 #'
 #' @seealso \code{\link{plot.eirm}} for person-item maps and \code{\link{eirm_icc}} for item characteristic curves.
 #' @examples
@@ -64,8 +69,9 @@ eirm_zones <- function(x, item = NULL, prob = c(0.25, 0.75), full = FALSE, sorte
     stop("'prob' must be two different probabilities between 0 and 1.", call. = FALSE)
   }
   prob <- sort(prob)
-  theta <- eirm_ability(x, covariates = TRUE)$ability
-  zones <- zone_table(item_table(x, item), theta, prob)
+  persons <- eirm_ability(x, covariates = TRUE)
+  theta <- persons$ability
+  zones <- zone_table(item_table(x, item), theta, prob, persons$se)
   if (sorted) zones <- zones[order(zones$difficulty), ]
   n <- nrow(zones)
   zones$y <- if (sorted) seq_len(n) else rev(seq_len(n))
@@ -137,7 +143,10 @@ shade <- function(zones, left, right, steps) {
              probability = stats::plogis(zones$discrimination[row] * (start + step / 2 - zones$difficulty[row])))
 }
 
-zone_table <- function(items, theta, prob) {
+# Estimated abilities vary less than the abilities themselves. Counting the estimates in a zone would therefore
+# give too many persons in the middle of the scale, so that each person counts with the probability of being there.
+zone_table <- function(items, theta, prob, se = 0) {
+  se[is.na(se)] <- 0
   a <- items$discrimination
   flat <- abs(a) < 1e-6
   if (any(flat)) {
@@ -150,7 +159,9 @@ zone_table <- function(items, theta, prob) {
   out$lower <- pmin(ends[, 1], ends[, 2])
   out$upper <- pmax(ends[, 1], ends[, 2])
   out$width <- out$upper - out$lower
-  out$persons <- vapply(seq_len(nrow(out)), function(i) mean(theta >= out$lower[i] & theta <= out$upper[i]), numeric(1))
+  out$persons <- vapply(seq_len(nrow(out)), function(i) {
+    mean(stats::pnorm(out$upper[i], theta, se) - stats::pnorm(out$lower[i], theta, se))
+  }, numeric(1))
   out
 }
 

@@ -155,10 +155,12 @@ test_that("transition zones end where the model reaches the probabilities", {
   expect_match(eirm_zones(mod, prob = c(0.1, 0.9))$labels$subtitle, "from 10% to 90%")
   expect_equal(two_digits(-0.001), "0.00")
 
-  # Persons inside a zone have predicted probabilities between its ends, including their covariates
-  probability <- predict(mod)
-  inside <- tapply(probability >= 0.25 & probability <= 0.75, VerbAgg$item, mean)
-  expect_equal(zones$persons, as.vector(inside[as.character(zones$item)]))
+  # Persons count with their probability of being in the zone, including their covariates
+  persons <- eirm_ability(mod, covariates = TRUE)
+  inside <- vapply(seq_len(24), function(i) {
+    mean(pnorm((zones$upper[i] - persons$ability) / persons$se) - pnorm((zones$lower[i] - persons$ability) / persons$se))
+  }, numeric(1))
+  expect_equal(zones$persons, inside)
 })
 
 test_that("transition zones work for other models and options", {
@@ -177,6 +179,29 @@ test_that("transition zones work for other models and options", {
   items <- data.frame(item = c("a", "b"), difficulty = 0, difficulty.se = 0.1, discrimination = c(1, -1), discrimination.se = 0.1)
   zones <- zone_table(items, 0, c(0.25, 0.75))
   expect_true(all(zones$lower < zones$upper))
+  # Without standard errors, persons are counted
+  expect_equal(zone_table(items, c(-2, 0, 0.5, 3), c(0.25, 0.75), NA_real_)$persons, c(0.5, 0.5))
   items$discrimination <- c(1, 0)
   expect_error(zone_table(items, 0, c(0.25, 0.75)), "b")
+})
+
+test_that("the percentage of persons in a zone is right for tests with low reliability", {
+  set.seed(1)
+  difficulty <- seq(-2, 2, length.out = 10)
+  data <- eirm_simulate(1000, 10, easiness = -0.6 * difficulty, discrimination = 0.6)
+  zones <- eirm_zones(eirm("response ~ -1 + item + (1|person)", data = data, discrimination = "item"))$data
+  ability <- attr(data, "truth")$ability
+  true <- vapply(seq_len(10), function(i) mean(ability >= zones$lower[i] & ability <= zones$upper[i]), numeric(1))
+  expect_lt(mean(abs(zones$persons - true)), 0.02)
+})
+
+test_that("the label of the distribution avoids the curve", {
+  position <- function(theta) {
+    layers <- ability_layers(theta, c(-3, 3), 0, 1)$distribution
+    data <- layers[[length(layers)]]$data
+    c(data$x, layers[[length(layers)]]$aes_params$hjust)
+  }
+  expect_equal(position(rnorm(200)), c(-3, 0))
+  expect_equal(position(c(rnorm(200, -2.5, 0.2), 2)), c(3, 1))
+  expect_equal(position(c(rnorm(200, 2.5, 0.2), -2)), c(-3, 0))
 })
